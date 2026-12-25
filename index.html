@@ -266,6 +266,7 @@ float fb(vec2 p){return n2(p)*.5+n2(p*2.1+3.)*.27+n2(p*4.3+7.)*.15+n2(p*8.9+1.)*
 vec3 sky(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.80,.76,.70),vec3(.40,.56,.74),smoothstep(0.,.28,y));c=mix(c,vec3(.13,.27,.50),smoothstep(.15,.9,y));
  float s=max(dot(d,SUN),0.);return c+vec3(1.,.72,.42)*(pow(s,5.)*.22+pow(s,50.)*.35);}
 vec3 tone(vec3 x){x*=.80;x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);x=pow(clamp(x,0.,1.),vec3(1./2.2));return mix(vec3(dot(x,vec3(.3,.59,.11))),x,.94);}
+vec3 untone(vec3 y){y=clamp(pow(y,vec3(2.2)),0.,.96);return (-.59*y+.03-sqrt(max(-1.0127*y*y+1.3702*y+.0009,0.)))/(2.*(2.43*y-2.51))/.80;}
 #ifdef HI
 #define FIN(c) (c)
 #else
@@ -277,15 +278,16 @@ layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in 
 layout(location=4) in mat4 M;layout(location=8) in vec4 tint;layout(location=9) in float mt;
 uniform mat4 VP;uniform highp float time;
 out vec3 vW,vN,vC,vL,vO;out float vE,vA;flat out float vM;
-void main(){vec4 w=M*vec4(p,1.);
+void main(){vec3 lp=p;float al=tint.a;if(al>5.){float k=floor(al*.1),u=p.z+.5;lp.x+=sin(al-k*10.-u*4.4)*(.012+.105*u*u)*(k-1.)*.1;al=1.;} // swimming fish
+ vec4 w=M*vec4(lp,1.);
  if(fx<0.){float g=sin(time*1.7+w.x*.35+w.z*.22)+.4*sin(time*4.1+w.x*1.3);w.xz+=vec2(.8,.5)*g*-fx*.07;}
  mat3 m=mat3(M);vec3 s=vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]));
- vN=m*(n/s);vW=w.xyz;vC=c*tint.rgb;vL=p;vO=n;vM=mt;vE=max(fx,0.);vA=tint.a;gl_Position=VP*w;}`;
+ vN=m*(n/s);vW=w.xyz;vC=c*tint.rgb;vL=p;vO=n;vM=mt;vE=max(fx,0.);vA=al;gl_Position=VP*w;}`;
 // materials: 0 painted, 1 leaves, 2 stone, 3 wood, 4 cloth, 5 metal
 // tx channels: r soft blotches, g pebbles, b fibres running along v, a fine grain
 const FS = `
 in vec3 vW,vN,vC,vL,vO;in float vE,vA;flat in float vM;out vec4 o;
-uniform vec3 eye;uniform mat4 SM;uniform sampler2DShadow sh;uniform sampler2D tx;uniform float ground;
+uniform vec3 eye;uniform mat4 SM;uniform sampler2DShadow sh;uniform sampler2D tx;uniform float ground,time,mir;
 uniform vec4 lp[8];uniform vec3 lc[8];uniform int nl;
 float shadow(vec3 N){vec4 s=SM*vec4(vW+N*.05,1.);vec3 q=s.xyz*.5+.5;q.z-=.0009;
  vec2 e=abs(q.xy-.5);float edge=smoothstep(.42,.49,max(e.x,e.y));if(edge>=1.)return 1.;
@@ -303,7 +305,7 @@ vec4 tri(vec3 p,vec3 n){
 #endif
 }
 float gh(vec2 p,float g){vec4 a=texture(tx,p*.42);float b=texture(tx,p.yx*1.13+.3).a;return mix(a.g*.72+a.r*.24+b*.18,a.r*.45+a.a*.3+b*.35,g);}
-void main(){vec3 N=normalize(vN),D=vW-eye;float d=length(D);D/=d;vec3 a=vC;float rough=.85,metal=0.,leaf=0.,cav=1.;
+void main(){if(mir>.5&&vW.y<0.)discard;vec3 N=normalize(vN),D=vW-eye;float d=length(D);D/=d;vec3 a=vC;float rough=.85,metal=0.,leaf=0.,cav=1.;
  int m=int(vM+.5);
  if(ground>.5){
   float g=smoothstep(-.045,-.002,a.g-a.r);vec2 p=vW.xz;float h=gh(p,g),big=texture(tx,p*.031).r,mid=texture(tx,p.yx*.093+.4).r;
@@ -312,6 +314,7 @@ void main(){vec3 N=normalize(vN),D=vW-eye;float d=length(D);D/=d;vec3 a=vC;float
 #endif
   a*=(.42+1.02*h)*(.62+.5*big+.28*mid);a=mix(a,a*vec3(1.22,.94,.66),smoothstep(.52,.72,mid)*.55*g);
   cav=smoothstep(.12,.5,h)*.4+.6;rough=.95-.12*(1.-g);
+  float wet=1.-smoothstep(.02,.13,vW.y+h*.05);a*=mix(1.,.5,wet);rough=mix(rough,.34,wet*.85);
  }else if(m==1){leaf=1.;rough=.62;}
  else if(vE<=.01){
   float sc=m==2?.55:m==3?.75:m==4?2.6:m==5?5.:3.;vec4 t=tri(vL*sc,vO);vec4 t2=tri(vL*sc*3.7+.37,vO);float h,b;
@@ -319,6 +322,8 @@ void main(){vec3 N=normalize(vN),D=vW-eye;float d=length(D);D/=d;vec3 a=vC;float
   else if(m==3){h=t.b*.75+t2.b*.25;b=.022;a*=.42+1.15*h;rough=.78;}
   else if(m==4){h=t2.a*.5+t.r*.5;b=.0014;a*=.70+.6*h;rough=.95;}
   else if(m==5){h=t.a*.5+t.r*.5;b=.00005;a*=.9+.2*h;rough=.38+.07*t.r+.05*t2.a;metal=.85;}
+  else if(m==6){h=t2.a*.6+t.a*.4;b=.00035;a*=.88+.12*h+.1*t.r;rough=.46+.14*t.r;}
+  else if(m==7){vec2 q=vL.zy*vec2(34.,40.);q.x+=.5*step(1.,mod(q.y,2.));vec2 f=fract(q)-.5;h=1.-dot(f,f)*1.9;b=.0007;a*=.62+.55*h;a=mix(a,a*vec3(.75,1.12,1.3)+.03,pow(1.-abs(dot(N,D)),2.)*.7);rough=.2+.1*t.r;}
   else{h=t.r*.6+t2.a*.4;b=.0012;a*=.80+.4*h;rough=.5+.25*t.r;}
   cav=.7+.3*smoothstep(.15,.5,h);
 #ifdef HI
@@ -332,13 +337,16 @@ void main(){vec3 N=normalize(vN),D=vW-eye;float d=length(D);D/=d;vec3 a=vC;float
  vec3 amb=mix(vec3(.21,.18,.13),vec3(.34,.45,.62),N.y*.5+.5)*cav;
  vec3 L=amb+SC*nl0*s;
  if(leaf>.5)L+=SC*vec3(.85,1.,.35)*s*(.10+.55*pow(max(dot(D,SUN),0.),3.));
+ if(m==6&&ground<.5)L+=SC*vec3(.34,.10,.05)*smoothstep(-.5,.3,nd)*(1.-nl0)*(.45+.55*s); // light soaking through skin
+ if(vW.y<-.01&&vE<=.01){vec2 c=vW.xz*.34;float r1=texture(tx,c+time*vec2(.021,.012)).r,r2=texture(tx,c.yx*1.21-time*vec2(.016,.02)+.4).r;L+=SC*nl0*s*pow(1.-smoothstep(0.,.13,abs(r1-r2)),2.)*1.5*exp(vW.y*.7);} // sun rippling on the riverbed
  vec3 H=normalize(SUN+Vd),f0=mix(vec3(.04),max(a*2.2,vec3(.16)),metal);float al=rough*rough,nh=max(dot(N,H),0.),dn=nh*nh*(al*al-1.)+1.;
  float fr=pow(1.-nv,5.);vec3 F=f0+(1.-f0)*pow(1.-max(dot(H,Vd),0.),5.);
  vec3 spec=F*(al*al/(3.14159*dn*dn))*.25/max(mix(nl0*nv,1.,al)*1.,.08)*SC*nl0*s;
  vec3 R=reflect(D,N);vec3 env=mix(sky(R),amb*1.3,max(rough*.9,smoothstep(.1,-.25,R.y)));spec+=env*(f0+(1.-f0)*fr*(1.-rough)*(1.-rough))*cav*(leaf>.5?.35:1.);
  for(int i=0;i<nl;i++){vec3 t=lp[i].xyz-vW;float q=length(t);float at=max(1.-q/lp[i].w,0.);L+=lc[i]*at*at*(max(dot(N,t/q),0.)*.8+.2);}
  vec3 col=a*(1.-metal*.8)*L+min(spec,vec3(6.))+a*vE*3.;
- float fog=1.-exp(-pow(d*.0074,1.8));vec3 fd=normalize(vec3(D.x,max(D.y,.03),D.z));
+ if(vW.y<0.&&vE<=.01)col*=exp(vec3(.62,.17,.24)*vW.y*1.5);
+ float fog=1.-exp(-pow(d*.0074,1.8));fog=max(fog,.17*exp(-max(vW.y,0.)*.55)*smoothstep(14.,40.,d));vec3 fd=normalize(vec3(D.x,max(D.y,.03),D.z));
  if(vE<=.01)col=mix(col,sky(fd)*.9,fog);
  o=vec4(FIN(col),vA);}`;
 function program(vs, fs, hi = false) {
@@ -370,16 +378,21 @@ const PF = `in vec2 q;in vec4 c;out vec4 o;void main(){float d=1.-dot(q,q);if(d<
 // ---------- water: reflects the sky and the far trees, with ripples ----------
 const WATER = `
 in vec3 vW,vN,vC,vL,vO;in float vE,vA;flat in float vM;out vec4 o;
-uniform vec3 eye;uniform float time;uniform vec4 rg[12];
+uniform vec3 eye;uniform float time,ro;uniform vec4 rg[12];uniform sampler2D rx;uniform vec2 rs;
 float zn(float x){return .3+1.3*sin(x*.09);}float zf(float x){return -32.+3.*sin(x*.06+1.);}
 void main(){vec3 D=vW-eye;float d=length(D);D/=d;vec2 p=vW.xz;float t=min(zn(p.x)-p.y,p.y-zf(p.x)),dp=smoothstep(0.,4.5,t);
  vec2 q=p+vec2(time*.35,0.);float e=.06,k=1./(1.+d*.035);
- #define HW(a) (n2((a)*1.1+vec2(0.,time*.25))*.6+n2((a)*2.7-vec2(time*.3,0.))*.28+n2((a)*6.3+time*.4)*.12)
- float h=HW(q);vec2 g=vec2(HW(q+vec2(e,0.))-h,HW(q+vec2(0.,e))-h)/e*.15*k;float crest=0.;
+ #define HW(a) (n2((a)*vec2(.75,1.35)+vec2(0.,time*.3))*.58+n2(vec2((a).x*.8+(a).y*.6,(a).y*.8-(a).x*.6)*2.6-vec2(time*.45,0.))*.27+n2((a)*vec2(5.,7.4)+time*.7)*.11+n2((a).yx*15.-time*1.1)*.035)
+ float h=HW(q);vec2 g=vec2(HW(q+vec2(e,0.))-h,HW(q+vec2(0.,e))-h)/e*.15*k*(.45+1.*n2(p*.13+vec2(time*.06,0.)));float crest=0.;
  for(int i=0;i<12;i++){if(rg[i].w<=0.)continue;vec2 v=p-rg[i].xy;float l=length(v)+.001,a=rg[i].z,f=l-a*1.5,w=exp(-abs(f)*3.5)*rg[i].w*max(0.,1.-a/2.4);g+=v/l*sin(f*13.)*w*.5;crest+=max(0.,cos(f*13.))*w;}
  vec3 N=normalize(vec3(-g.x,1.,-g.y)),R=reflect(D,N);R.y=abs(R.y);
  vec3 rf=sky(R);if(R.z<-.02){float s=(zf(p.x)-4.-p.y)/R.z;float hx=p.x+R.x*s,hy=R.y*s;float top=6.+5.*n2(vec2(hx*.45,2.))+3.*n2(vec2(hx*1.7,5.));rf=mix(rf,mix(vec3(.05,.075,.03),vec3(.16,.12,.045),n2(vec2(hx*.3,hy*.4))),smoothstep(top+.7,top-.7,hy)*.88);}
- float fr=.03+.97*pow(1.-max(dot(N,-D),0.),5.);fr=clamp(fr*1.1,.13,.62);
+ if(ro>.5){vec2 uv=gl_FragCoord.xy/rs+vec2(N.x,-N.z*1.5)*.16/(1.+d*.05);float sy=.004+.010*k;vec3 q0=texture(rx,clamp(uv,.002,.998)).rgb*.4+texture(rx,clamp(uv+vec2(0.,sy),.002,.998)).rgb*.3+texture(rx,clamp(uv-vec2(0.,sy),.002,.998)).rgb*.3;
+#ifndef HI
+ q0=untone(q0);
+#endif
+ rf=q0;}
+ float fr=.02+.98*pow(1.-max(dot(N,-D),0.),5.);fr=clamp(fr*1.35,.07,.78);
  vec3 body=mix(vec3(.20,.17,.09),vec3(.035,.10,.085),dp);vec3 c=mix(body,rf,fr);float al=mix(.16,.46,dp);al=max(al,fr);
  float gl=pow(max(dot(R,SUN),0.),420.)*7.+pow(max(dot(R,SUN),0.),60.)*.35;c+=vec3(1.,.85,.6)*gl;c+=crest*.35;
  float foam=smoothstep(.34,.0,t+(n2(p*3.+time*.3)-.5)*.35)*step(0.,t+.2);c=mix(c,vec3(.75,.78,.72),foam*.4);al=max(al,foam*.4);
@@ -469,6 +482,13 @@ gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, smTe
 gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
 gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
+// what the river reflects: the whole scene drawn upside down, at reduced size
+let reflect = true, RX0 = null;
+function mirror(W, H, hi) {
+  if (RX0 && RX0.W === W && RX0.H === H && RX0.hi === hi) return RX0; if (RX0) { gl.deleteTexture(RX0.c.t); gl.deleteFramebuffer(RX0.c.f); gl.deleteRenderbuffer(RX0.d); }
+  gl.activeTexture(gl.TEXTURE6); const c = target(W, H, hi ? gl.RGBA16F : gl.RGBA8, gl.LINEAR), d = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); gl.activeTexture(gl.TEXTURE0);
+  return RX0 = { W, H, hi, c, d };
+}
 const partVao = gl.createVertexArray(), partBuf = gl.createBuffer(), skyVao = gl.createVertexArray();
 gl.bindVertexArray(partVao); gl.bindBuffer(gl.ARRAY_BUFFER, partBuf);
 for (const k of [0, 1]) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.FLOAT, false, 32, k * 16); gl.vertexAttribDivisor(k, 1); }
@@ -509,25 +529,29 @@ function render(f) {
   gl.disable(gl.POLYGON_OFFSET_FILL);
   }
 
-  gl.bindFramebuffer(gl.FRAMEBUFFER, out); gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
   const u = pMain.u; gl.useProgram(pMain.p);
   gl.uniformMatrix4fv(u.VP, false, VP); gl.uniformMatrix4fv(u.SM, false, SM); gl.uniform1f(u.time, f.time); gl.uniform3fv(u.eye, eye); gl.uniform1i(u.sh, 0); gl.uniform1i(u.tx, 1);
   const L = f.lights.slice(0, 8), a = new Float32Array(32), b = new Float32Array(24);
   L.forEach((l, k) => { a.set([...l.p, l.r], k * 4); b.set(l.c, k * 3); });
   gl.uniform4fv(u.lp, a); gl.uniform3fv(u.lc, b); gl.uniform1i(u.nl, L.length);
+  const r = [f.cam[0], f.cam[1], f.cam[2]], up = [f.cam[4], f.cam[5], f.cam[6]], t = Math.tan(f.fov / 2), fwd = [-f.cam[8], -f.cam[9], -f.cam[10]];
+  const drawSky = m => { const y = v => [v[0], v[1] * m, v[2]]; gl.depthFunc(gl.LEQUAL); gl.useProgram(pSky.p); gl.bindVertexArray(skyVao); gl.uniform3fv(pSky.u.r, y(r.map(x => x * t * asp))); gl.uniform3fv(pSky.u.u, y(up.map(x => x * t))); gl.uniform3fv(pSky.u.f, y(fwd)); gl.uniform1f(pSky.u.time, f.time); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  if (reflect) {
+    const q = lowPower ? 3 : 2, w = Math.max(2, W / q | 0), h = Math.max(2, H / q | 0), R = mirror(w, h, hi); gl.bindFramebuffer(gl.FRAMEBUFFER, R.c.f); gl.viewport(0, 0, w, h); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+    gl.uniformMatrix4fv(u.VP, false, mul2(VP, S(1, -1, 1))); gl.uniform3fv(u.eye, [eye[0], -eye[1], eye[2]]); gl.uniform1f(u.mir, 1); gl.uniform1f(u.ground, 1); f.terrain.draw(); gl.uniform1f(u.ground, 0); f.scene.draw(); for (const m of f.statics) m.dark.draw(); drawSky(-1);
+    gl.useProgram(pMain.p); gl.uniformMatrix4fv(u.VP, false, VP); gl.uniform3fv(u.eye, eye);
+  }
+  gl.uniform1f(u.mir, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, out); gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
   gl.uniform1f(u.ground, 1); f.terrain.draw();
   gl.uniform1f(u.ground, 0); f.scene.draw();
   const see = viewer(f.cam, f.fov, asp); f.eye = eye; for (const m of f.statics) { m.sort(f, see); m.draw(); }
   for (const g of f.grass) { const q = Math.hypot(g.p[0] - eye[0], g.p[2] - eye[2]); if (!see(g.p, 11)) continue; g.m.n = Math.floor(g.n * clamp(1.35 - q / (lowPower ? 34 : 56), 0, 1) * (lowPower ? .3 : 1)); g.m.draw(); }
 
-  const r = [f.cam[0], f.cam[1], f.cam[2]], up = [f.cam[4], f.cam[5], f.cam[6]], t = Math.tan(f.fov / 2);
-  gl.depthFunc(gl.LEQUAL); gl.useProgram(pSky.p); gl.bindVertexArray(skyVao);
-  gl.uniform3fv(pSky.u.r, r.map(x => x * t * asp)); gl.uniform3fv(pSky.u.u, up.map(x => x * t)); gl.uniform3fv(pSky.u.f, [-f.cam[8], -f.cam[9], -f.cam[10]]); gl.uniform1f(pSky.u.time, f.time);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  drawSky(1);
 
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ZERO); // no contact shading on water
-  { const w = pWater.u, rg = new Float32Array(48); f.rings.slice(-12).forEach((x, k) => rg.set(x, k * 4)); gl.useProgram(pWater.p); gl.uniformMatrix4fv(w.VP, false, VP); gl.uniform3fv(w.eye, eye); gl.uniform1f(w.time, f.time); gl.uniform4fv(w.rg, rg); f.water.draw(); }
+  { const w = pWater.u, rg = new Float32Array(48); f.rings.slice(-12).forEach((x, k) => rg.set(x, k * 4)); gl.useProgram(pWater.p); gl.uniformMatrix4fv(w.VP, false, VP); gl.uniform3fv(w.eye, eye); gl.uniform1f(w.time, f.time); gl.uniform4fv(w.rg, rg); gl.uniform1i(w.rx, 6); gl.uniform1f(w.ro, reflect ? 1 : 0); gl.uniform2f(w.rs, W, H); if (reflect) { gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, RX0.c.t); gl.activeTexture(gl.TEXTURE0); } f.water.draw(); }
   gl.useProgram(pMain.p); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); f.ghost.upload(); f.ghost.draw();
   if (f.parts.length) {
     gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(pPart.p); gl.uniformMatrix4fv(pPart.u.VP, false, VP); gl.uniform3fv(pPart.u.r, r); gl.uniform3fv(pPart.u.u, up);
@@ -694,7 +718,7 @@ const grass = (() => {
 // ---------- jetty and camp ----------
 const FISHY = [[.5, 0], [.32, .15], [.05, .21], [-.2, .12], [-.32, .03], [-.52, .19], [-.45, 0], [-.52, -.19], [-.32, -.03], [-.2, -.12], [.05, -.21], [.32, -.15]];
 function tattooFlat(b, c, s, col) { const g = { p: [c, ...FISHY.map(p => [c[0] + p[0] * s, c[1] + p[1] * s, c[2]])], i: [] }; for (let k = 0; k < 12; k++) g.i.push(0, 1 + k, 1 + (k + 1) % 12); g.n = g.p.map(() => [0, 0, 1]); b.as(4).add(g, I(), col); }
-const RED = rgb(0xc8371d), CREAM = rgb(0xf2e6cb), GOLD = rgb(0xe8a91c), WHITE = rgb(0xf1efe8), BLACK = rgb(0x14161a); MATS.set(GOLD, 5);
+const RED = rgb(0xc8371d), CREAM = rgb(0xf2e6cb), GOLD = rgb(0xe8a91c), WHITE = rgb(0xf1efe8), BLACK = rgb(0x14161a); MATS.set(GOLD, 5); MATS.set(WHITE, 0);
 const jettyMesh = (() => {
   const b = new Build(3), r = rng(31);
   for (let k = 0; k < 28; k++) b.add(rbox(1.9, .07, .225, .02), mm(T((r() - .5) * .05, DECK - .035, -3.35 + k * .24), RY((r() - .5) * .02)), vary(CUT, .5 + r() * .3));
@@ -721,10 +745,10 @@ const unit = new Build().add(cyl(1, 1, 8), I(), [1, 1, 1]).mesh();
 const seg = (batch, a, b, r, col) => batch.add(unit, mm(along(a, b), S(r, V.len(V.sub(b, a)), r)), [...col, 1]);
 
 // ---------- Wurz. 1.83 m, faces -z, origin between his feet ----------
-const SKIN = rgb(0xcf957c), SKIN_D = rgb(0xb0745e), HAIR = rgb(0x4f453d), GREY = rgb(0x86827b), INK = rgb(0x1d3a4c), SHORTS = rgb(0x3b4350), TEE = rgb(0x4f98a8), WIRE = rgb(0x8d8a84); MATS.set(WIRE, 5);
+const SKIN = rgb(0xcf957c), SKIN_D = rgb(0xb0745e), HAIR = rgb(0x4f453d), GREY = rgb(0x86827b), INK = rgb(0x1d3a4c), SHORTS = rgb(0x3b4350), TEE = rgb(0x4f98a8), WIRE = rgb(0x8d8a84); MATS.set(WIRE, 5); const PUPIL = rgb(0x2c3a40); MATS.set(PUPIL, 0);
 const mixc = (a, b, t) => a.map((v, k) => lerp(v, b[k], t)), speck = q => h3(q[0] * 900 | 0, q[1] * 900 | 0, q[2] * 900 | 0);
 const W_HEAD = mood => { // origin: base of the neck. Broad face, wire glasses, grey stubble, short greying buzz cut
-  const b = new Build();
+  const b = new Build(6);
   b.rod([0, -.06, .02], [0, .1, .005], .084, .078, vary(SKIN, .92), 16);
   const face = q => { // stubble on the jaw and top lip, colour in the cheeks
     const x = Math.abs(q[0]), lip = q[2] < -.085 && x < .05 && q[1] > .122 && q[1] < .142, st = Math.max(smooth(.128, .092, q[1]), smooth(.075, .098, x) * smooth(.2, .15, q[1]), lip ? .7 : 0) * (.55 + .4 * speck(q));
@@ -733,7 +757,7 @@ const W_HEAD = mood => { // origin: base of the neck. Broad face, wire glasses, 
   b.add(blob(4, .02, 2, 5, .103, .088, .1), T(0, .135, -.018), face); b.add(blob(3, .02, 2, 8, .082, .05, .07), T(0, .088, -.012), face);
   for (const x of [-1, 1]) {
     b.add(blob(2, .06, 2, 4, .018, .036, .026), T(x * .11, .18, .012), SKIN_D);
-    b.add(blob(2, 0, 1, 1, .019, mood === 'wow' ? .02 : .0105, .012), T(x * .042, .197, -.106), WHITE).add(blob(2, 0, 1, 1, .008, .0085, .006), T(x * .041, .197, -.116), rgb(0x2c3a40));
+    b.add(blob(2, 0, 1, 1, .019, mood === 'wow' ? .02 : .0105, .012), T(x * .042, .197, -.106), WHITE).add(blob(2, 0, 1, 1, .008, .0085, .006), T(x * .041, .197, -.116), PUPIL).add(blob(1, 0, 1, 1, .0022), T(x * .041 + .004, .2015, -.1215), [1, 1, 1], .5);
     b.add(rbox(.05, .012, .014, .005), mm(T(x * .043, mood === 'wow' ? .252 : .24, -.105), RY(x * -.25), RZ(x * (mood === 'grit' ? .22 : mood === 'wow' ? -.22 : -.08))), mixc(HAIR, GREY, .5));
     b.add(torus(.036, .0024, 28, 6), mm(T(x * .046, .193, -.13), RY(x * -.16), S(1.12, .8, 1)), WIRE); b.rod([x * .086, .2, -.124], [x * .113, .198, .01], .0024, .0022, WIRE, 5);
   }
@@ -746,20 +770,34 @@ const W_HEAD = mood => { // origin: base of the neck. Broad face, wire glasses, 
   return b.mesh();
 };
 const heads = { smile: W_HEAD('smile'), wow: W_HEAD('wow'), grit: W_HEAD('grit'), grin: W_HEAD('grin') };
+// a smooth shape through ellipses: [height, half width, half depth, shift back]
+function loft(rings, seg, rows, fold) {
+  const at = y => { let k = 1; while (k < rings.length - 1 && y > rings[k][0]) k++; const a = rings[k - 1], b = rings[k], t = smooth(0, 1, (y - a[0]) / (b[0] - a[0] || 1)) * .5 + clamp((y - a[0]) / (b[0] - a[0] || 1), 0, 1) * .5; return a.map((v, n) => lerp(v, b[n], t)); }, p = [], i = [], y0 = rings[0][0], y1 = rings[rings.length - 1][0];
+  for (let r = 0; r <= rows; r++) { const y = lerp(y0, y1, r / rows), [, w, d, z] = at(y); for (let j = 0; j < seg; j++) { const a = j / seg * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), k = 1 + fold(a, y), q = v => Math.sign(v) * Math.pow(Math.abs(v), .88); p.push([q(c) * w * k, y, q(s) * d * k + z]); } }
+  for (let r = 0; r < rows; r++) for (let j = 0; j < seg; j++) { const a = r * seg + j, d = r * seg + (j + 1) % seg; i.push(a, a + seg, d + seg, a, d + seg, d); }
+  const g = normals({ p, i }); g.at = at; return g;
+}
 const bodyMesh = (() => { // origin at the hips, y = .92
-  const b = new Build(4), sx = 1.32, sz = 1.02, prof = [[.001, -.1], [.187, -.1], [.187, -.04], [.186, .06], [.188, .15], [.18, .27], [.176, .36], [.166, .44], [.14, .505], [.1, .55], [.08, .565], [.001, .57]];
-  b.add(lathe(prof, 30), S(sx, 1, sz), q => vary(TEE, .84 + .3 * noise(q[0] * 14, q[1] * 8, q[2] * 14)));
-  b.add(torus(.083, .009, 24, 6), mm(T(0, .562, .005), RX(1.45), S(1.12, 1, 1)), vary(TEE, .75));
-  b.add(lathe([[.001, -.17], [.166, -.16], [.166, -.04], [.15, .0]], 24), S(sx, 1, sz), SHORTS);
+  const b = new Build(4), rings = [[-.135, .212, .158, 0], [-.05, .21, .16, -.004], [.05, .206, .163, -.014], [.16, .204, .155, -.011], [.27, .213, .148, 0], [.35, .23, .141, .006], [.41, .246, .128, .01], [.448, .24, .113, .012], [.478, .195, .1, .012], [.51, .13, .092, .009], [.532, .096, .087, .005]];
+  // soft creases: gathers at the hem, drags from the armpits, a little slack over the belly
+  const crease = (a, y) => { const c = Math.cos(a), s = Math.sin(a), hem = smooth(.1, -.11, y), arm = smooth(.12, .3, y) * smooth(.46, .36, y) * Math.abs(c); return (noise(c * 3.4 + 5, y * 5 + c * 2, s * 3.4) - .5) * .05 + Math.sin(a * 11 + noise(c * 2, y * 4, s * 2) * 7) * .012 * hem + Math.sin(y * 62 + Math.abs(c) * 9 + noise(c * 4, 3, s * 4) * 6) * .014 * arm + Math.sin(y * 48 + s * 4 + c * 3) * .007 * smooth(.2, .02, y); }, shirt = loft(rings, 64, 60, crease);
+  b.add(shirt, I(), q => vary(TEE, .86 + .24 * noise(q[0] * 14, q[1] * 8, q[2] * 14)));
+  b.add(torus(.0815, .0085, 28, 6), mm(T(0, .531, .005), RX(1.5), S(1.17, 1.06, 1)), vary(TEE, .72)); for (const y of [-.132, -.122]) b.add(torus(.211, .0035, 40, 5), mm(T(0, y, 0), RX(1.571), S(1.01, .755, 1)), vary(TEE, .7));
+  b.add(loft([[-.2, .15, .118, .004], [-.14, .18, .135, 0], [-.05, .186, .138, 0], [0, .17, .13, 0]], 36, 10, (a, y) => Math.sin(a * 7) * .008), I(), SHORTS); b.as(6).add(cyl(.08, .09, 20, .078), T(0, .49, .006), SKIN).as(4);
   // the chain: chunky links lying on the shirt, then round the back of the neck
-  const R = y => { for (let k = 1; k < prof.length; k++) if (y <= prof[k][1]) return lerp(prof[k - 1][0], prof[k][0], (y - prof[k - 1][1]) / (prof[k][1] - prof[k - 1][1])); return .08; }, link = (p, a, k) => b.add(torus(.0135, .005, 10, 6), mm(T(...p), RY(a), RZ(k % 2 ? .8 : -.6), RX(k % 2 ? 1 : .2)), GOLD);
-  for (let k = -11; k <= 11; k++) { const u = k / 11, x = u * .1, y = lerp(.36, .558, Math.pow(Math.abs(u), 1.7)), r = R(y); link([x, y + .003, -Math.sqrt(Math.max(.05, 1 - (x / (r * sx)) ** 2)) * r * sz - .008], u, k); }
-  for (let k = 0; k <= 9; k++) { const a = k / 9 * Math.PI; link([Math.cos(a) * .104, .574, -.045 + Math.sin(a) * .15], a, k); }
-  b.add(cyl(.026, .008, 18), mm(T(0, .33, -R(.33) * sz - .004), RX(-1.5)), GOLD);
+  const front = (x, y) => { const [, w, d, z] = shirt.at(y); return -Math.pow(Math.max(.02, 1 - Math.pow(Math.min(.98, Math.abs(x) / w), 2.27)), .44) * d + z; }, link = (p, a, k) => b.add(torus(.0135, .005, 12, 7), mm(T(...p), RY(a), RZ(k % 2 ? .8 : -.6), RX(k % 2 ? 1 : .2)), GOLD);
+  for (let k = -11; k <= 11; k++) { const u = k / 11, x = u * .1, y = lerp(.35, .54, Math.pow(Math.abs(u), 1.7)); link([x, y + .003, front(x, y) - .01], u, k); }
+  for (let k = 0; k <= 9; k++) { const a = k / 9 * Math.PI; link([Math.cos(a) * .112, .536, -.04 + Math.sin(a) * .135], a, k); }
+  b.add(cyl(.026, .008, 24), mm(T(0, .33, front(0, .33) - .004), RX(-1.5)), GOLD).add(torus(.026, .0035, 24, 6), mm(T(0, .33, front(0, .33) - .009), RX(.07)), GOLD);
   return b.mesh();
 })();
-const legMesh = (() => { const b = new Build(); b.rod([0, 0, 0], [0, -.42, -.01], .088, .062, SKIN, 14).rod([0, -.42, -.01], [0, -.8, .02], .06, .043, SKIN, 14).add(blob(2, .05, 2, 2, .05, .1, .055), T(0, -.55, .025), SKIN);
-  b.as(4).add(lathe([[.088, -.40], [.122, -.39], [.108, -.2], [.1, .03], [.001, .06]], 18), I(), SHORTS).add(cyl(.05, .13, 14, .053), T(0, -.86, .02), WHITE); b.as(0).add(rbox(.1, .085, .27, .035), T(0, -.86, -.045), RED).add(rbox(.106, .03, .285, .012), T(0, -.905, -.045), WHITE).add(rbox(.05, .02, .1, .008), T(0, -.81, -.07), WHITE); return b.mesh(); })();
+// legs: each piece runs from its joint along +y, with -z facing forwards
+const thighMesh = (() => { const b = new Build(6); b.add(lathe([[.001, -.07], [.08, -.04], [.09, .08], [.078, .24], [.06, .38], [.052, .43], [.03, .47], [.001, .475]], 22), I(), SKIN); const g = lathe([[.001, -.09], [.075, -.075], [.092, -.02], [.106, .08], [.115, .18], [.124, .29], [.119, .298], [.09, .285]], 32); g.p = g.p.map(p => { const a = Math.atan2(p[2], p[0]), k = 1 + (Math.sin(a * 6 + p[1] * 9) * .02 + (noise(p[0] * 16, p[1] * 11, p[2] * 16) - .5) * .09) * smooth(0, .28, p[1]); return [p[0] * k, p[1], p[2] * k]; }); b.as(4).add(normals(g), I(), q => vary(SHORTS, .85 + .3 * noise(q[0] * 20, q[1] * 12, q[2] * 20))); return b.mesh(); })();
+const shinMesh = (() => { const b = new Build(6), g = lathe([[.001, -.055], [.036, -.045], [.053, -.015], [.053, .04], [.058, .11], [.055, .19], [.044, .28], [.036, .36], [.037, .43], [.001, .44]], 22); g.p = g.p.map(p => [p[0], p[1], p[2] + .016 * Math.exp(-(((p[1] - .13) / .09) ** 2)) * (p[2] > 0 ? 1.4 : .5) - .008 * Math.exp(-((p[1] / .04) ** 2))]); b.add(normals(g), I(), q => vary(SKIN, .93 + .1 * noise(q[0] * 30, q[1] * 9, q[2] * 30)));
+  b.as(4).add(lathe([[.041, .285], [.0475, .287], [.0475, .3], [.0445, .305], [.044, .42], [.03, .44]], 22), I(), WHITE); for (const y of [.297, .309]) b.add(torus(.0468, .0016, 24, 5), mm(T(0, y, 0), RX(1.571)), RED); return b.mesh(); })();
+const shoeMesh = (() => { // origin at the ankle, sole .08 below
+  const b = new Build(4), up = blob(4, .02, 2, 3, .05, .056, .138); up.p = up.p.map(p => [p[0] * (1 + .12 * smooth(0, -.1, p[2])), p[1] < -.03 ? -.03 : p[1] * lerp(1, .62, smooth(.03, -.11, p[2])), p[2]]); b.add(normals(up), T(0, -.03, -.052), q => q[2] < -.14 ? vary(RED, .8) : RED);
+  b.as(0).add(rbox(.104, .026, .285, .013), T(0, -.067, -.052), CREAM).add(rbox(.106, .007, .287, .003), T(0, -.066, -.052), RED).add(rbox(.1, .01, .275, .004), T(0, -.077, -.052), BLACK); b.as(4).add(torus(.043, .011, 22, 7), mm(T(0, .012, .008), RX(1.45), S(1, 1.12, 1)), vary(RED, .75)); for (let k = 0; k < 4; k++) b.rod([-.024, .006 - k * .0065, -.055 - k * .02], [.024, .006 - k * .0065, -.061 - k * .02], .0038, .0038, CREAM, 6); return b.mesh(); })();
 // a fish-shaped tattoo, wrapped round a limb of radius r
 function tattoo(b, r, at, ang, size, col, { flip = 1, round = false, eel = false } = {}) {
   const on = (u, v, k) => { const [al, ac] = round ? [v, u] : [u, v], a = ang + ac * size * flip / r; return [Math.cos(a) * (r + k), at + al * size * flip, Math.sin(a) * (r + k)]; }, g = { p: [], i: [] };
@@ -769,9 +807,10 @@ function tattoo(b, r, at, ang, size, col, { flip = 1, round = false, eel = false
 }
 const UP = .29, LOW = .27, SLV = .062;
 function armMeshes(ink) { // ink = [{ c: colour, eel }] for the species caught; null = the plain arm
-  const u = new Build(), l = new Build();
-  u.add(lathe([[.001, -.055], [.052, -.03], [.068, .04], [.071, .115], [.062, .2], [.049, UP]], 18), I(), SKIN); u.as(4).add(lathe([[.001, -.075], [.066, -.05], [.086, .02], [.087, SLV], [.072, SLV + .005]], 18), I(), TEE).as(0); l.add(lathe([[.03, -.03], [.049, .0], [.053, .07], [.045, .16], [.034, LOW]], 18), I(), SKIN);
+  const u = new Build(6), l = new Build(6);
+  u.add(lathe([[.001, -.055], [.052, -.03], [.068, .04], [.071, .115], [.062, .2], [.049, UP]], 18), I(), SKIN); u.as(4).add(lathe([[.001, -.068], [.035, -.062], [.06, -.042], [.076, -.008], [.084, .03], [.089, SLV + .012], [.076, SLV + .014]], 26), I(), q => vary(TEE, .86 + .24 * noise(q[0] * 20, q[1] * 14, q[2] * 20))).as(6); l.add(lathe([[.03, -.03], [.049, .0], [.053, .07], [.045, .16], [.034, LOW]], 18), I(), SKIN);
   l.add(blob(2, .08, 2, 3, .04, .05, .034), T(0, LOW + .045, 0), SKIN); for (let f = 0; f < 4; f++) l.rod([-.026 + f * .017, LOW + .07, -.012], [-.026 + f * .017, LOW + .066, -.045], .0105, .0095, SKIN, 7);
+  l.rod([.03, LOW + .015, -.012], [.043, LOW + .05, -.03], .0125, .0105, SKIN, 8);
   if (ink) {
     for (let k = 0; k < 6; k++) tattoo(u, .0725, .112, k / 6 * 6.283, .064, INK, { round: true });
     for (const y of [.085, .139]) u.as(4).add(lathe([[.0712, y - .0022], [.0735, y - .0022], [.0735, y + .0022], [.0712, y + .0022]], 24), I(), INK);
@@ -801,18 +840,17 @@ const FISH = [
 const JUNK = [{ id: 'boot', n: 'Old boot', len: .5, kg: [.5, 1], v: 1, s: 0, junk: 1 }, { id: 'trolley', n: 'Shopping trolley', len: .8, kg: [12, 15], v: 12, s: 1, junk: 1 }];
 const EN = 15, eelR = u => .034 * Math.min(1, .62 + u * 3) * (1 - smooth(.45, 1.02, u) * .9);
 for (const f of FISH) {
-  if (f.id === 'eel') { f.ink = rgb(0x39501f); const A = rgb(0x5f6b34), P = rgb(0xc9b878); f.eel = [];
+  if (f.id === 'eel') { f.ink = rgb(0x39501f); const A = rgb(0x5f6b34), P = rgb(0xc9b878); MATS.set(A, 0); f.eel = [];
     for (let k = 0; k < EN; k++) { const r1 = eelR(k / EN), r2 = eelR((k + 1) / EN), L = 1 / EN, b = new Build(); b.add(capsule(L, r1, r2, 14), RX(Math.PI / 2), q => mixc(P, vary(A, .75 + .5 * noise(q[0] * 60, q[1] * 60, (q[2] + k) * 40)), smooth(-.5, .1, q[1] / r1)));
       if (k > 3) b.as(1).add(normals({ p: [[0, r1 * .8, 0], [0, r1 + .02, 0], [0, r2 + .02, L], [0, r2 * .8, L]], i: [0, 1, 2, 0, 2, 3] }), I(), f.ink).add(normals({ p: [[0, -r1 * .8, 0], [0, -r1 - .015, 0], [0, -r2 - .015, L], [0, -r2 * .8, L]], i: [0, 1, 2, 0, 2, 3] }), I(), f.ink);
       if (!k) { b.as(0).add(blob(3, .02, 1, 1, .026, .02, .05), T(0, -.002, -.025), A); for (const x of [-1, 1]) b.add(blob(2, 0, 1, 1, .0085), T(x * .02, .011, -.045), WHITE).add(blob(1, 0, 1, 1, .005), T(x * .026, .012, -.048), BLACK).add(blob(1, 0, 1, 1, .02, .012, .03), mm(T(x * .036, 0, .035), RY(x * .5)), f.ink); }
       f.eel.push(b.mesh()); } continue; }
-  const A = rgb(f.a), B = rgb(f.b), k = f.fat || 1, h = .125 * k, w = .075 * Math.min(k, 1.15), b = new Build(); f.ink = B;
+  const A = rgb(f.a), B = rgb(f.b), k = f.fat || 1, h = .125 * k, w = .075 * Math.min(k, 1.15), b = new Build(7); f.ink = B;
   b.add(blob(4, .02, 1, 1, w, h, .43), T(0, 0, -.05), q => { const y = q[1] / h; if (f.stripe && Math.sin(q[2] * 42) > .35 && y > -.45) return vary(B, .35); if (f.spots && noise(q[0] * 34, q[1] * 40, q[2] * 34) > .68 && y > -.3) return vary(B, .55); return A.map((v, i) => lerp(lerp(v, B[i], smooth(.15, .8, y)), Math.min(1, v * 1.7 + .12), smooth(-.25, -.8, y))); });
-  const fin = (...p) => { const g = { p, i: [0, 1, 2] }; if (p.length > 3) g.i.push(0, 2, 3); b.as(1).add(normals(g), I(), B); };
+  const fin = (...p) => { const g = { p, i: [0, 1, 2] }; if (p.length > 3) g.i.push(0, 2, 3); b.as(7).add(normals(g), I(), B); };
   fin([0, h * .8, -.16], [0, h * 1.75, .02], [0, h * 1.2, .16], [0, h * .6, .2]); fin([0, -h * .7, .08], [0, -h * 1.4, .18], [0, -h * .4, .22]);
   for (const x of [-1, 1]) { fin([x * w * .85, -h * .25, -.2], [x * (w + .11), -h * .7, -.05], [x * w * .8, -h * .5, -.1]); b.as(0).add(blob(2, 0, 1, 1, .02), T(x * w * .62, h * .28, -.37), WHITE).add(blob(1, 0, 1, 1, .012), T(x * (w * .62 + .012), h * .28, -.379), BLACK); if (f.whisk) for (const y of [0, -.03]) b.rod([x * .04, -h * .2 + y, -.45], [x * .2, -h * .7 + y * 2, -.52], .006, .002, B, 5); }
-  b.add(rbox(w * .9, .008, .03, .003), T(0, -h * .18, -.462), vary(B, .4)); f.mesh = b.mesh();
-  const t = new Build(1), H = h * 1.5; t.add(normals({ p: [[0, .02 * k, 0], [0, H, .2], [0, 0, .12], [0, -H, .2], [0, -.02 * k, 0]], i: [0, 1, 2, 0, 2, 4, 4, 2, 3] }), I(), B); f.tail = t.mesh();
+  b.add(rbox(w * .9, .008, .03, .003), T(0, -h * .18, -.462), vary(B, .4)); const H = h * 1.5; b.as(7).add(normals({ p: [[0, .02 * k, 0], [0, H, .2], [0, 0, .12], [0, -H, .2], [0, -.02 * k, 0]], i: [0, 1, 2, 0, 2, 4, 4, 2, 3] }), T(0, 0, .33), B); f.mesh = b.mesh();
 }
 JUNK[0].mesh = new Build(4).add(lathe([[.001, -.05], [.13, -.05], [.13, .35], [.15, .4], [.001, .4]], 14), T(0, 0, .15), rgb(0x5a3c26)).add(blob(3, .05, 2, 1, .13, .12, .3), T(0, -.02, -.1), rgb(0x5a3c26)).add(rbox(.27, .06, .7, .03), T(0, -.12, -.03), BLACK).mesh();
 JUNK[1].mesh = (() => { const b = new Build(5), c = rgb(0x9aa3a8), P = [[-.25, .3, .4], [.25, .3, .4], [.2, .3, -.4], [-.2, .3, -.4], [-.2, 0, .3], [.2, 0, .3], [.15, 0, -.35], [-.15, 0, -.35]]; for (let k = 0; k < 4; k++) { b.rod(P[k], P[(k + 1) % 4], .012, .012, c, 6).rod(P[4 + k], P[4 + (k + 1) % 4], .012, .012, c, 6); const m = (i, j, t) => P[i].map((v, q) => lerp(v, P[j][q], t)); for (let t = 0; t < 1; t += .2) b.rod(m(k, (k + 1) % 4, t), m(4 + k, 4 + (k + 1) % 4, t), .006, .006, c, 5); } b.rod([-.25, .42, .5], [.25, .42, .5], .02, .02, RED, 8); for (const x of [-.18, .18]) for (const z of [-.3, .3]) b.add(torus(.05, .02, 12, 6), mm(T(x, -.1, z), RY(1.57)), BLACK); return b.mesh(); })();
@@ -826,6 +864,112 @@ const duckMesh = (() => { const b = new Build(1); b.add(blob(3, .04, 1.5, 3, .19
 const gullMesh = (() => { const b = new Build(1); b.add(blob(3, .03, 1, 1, .1, .09, .26), I(), WHITE).add(blob(2, 0, 1, 1, .065, .065, .08), T(0, .06, -.25), WHITE).add(rbox(.03, .03, .1, .01), T(0, .05, -.35), rgb(0xf0a51e)); for (const x of [-1, 1]) b.add(blob(1, 0, 1, 1, .012), T(x * .055, .08, -.29), BLACK); return b.mesh(); })();
 const wingMesh = new Build(1).add(blob(2, .02, 1, 2, .34, .018, .12), T(.34, 0, 0), q => q[0] > .52 ? BLACK : rgb(0xb9c2c8)).mesh();
 const ghostMesh = new Build().add(lathe([[.24, 0], [.2, .12], [.2, .5], [.14, .66], [.001, .7]], 18), I(), WHITE, .5).mesh();
+</script>
+
+<script>
+// How Wurz, his rod, the line and the fish move: springs, planted feet and bending joints.
+'use strict';
+const spr = (x = 0) => ({ x, v: 0 });
+function spring(s, to, w, z, dt) { const n = Math.max(1, Math.ceil(dt * w / .3)), h = dt / n; for (let k = 0; k < n; k++) { s.v += ((to - s.x) * w * w - 2 * z * w * s.v) * h; s.x += s.v * h; } return s.x; }
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), wave = (x, z) => Math.sin(x * 1.3 + time * 1.9) * .016 + Math.sin(z * 1.7 - time * 1.4) * .012;
+const PO = { lean: spr(), twist: spr(), crouch: spr(.02), back: spr(), el: spr(.62), flex: [spr(), spr(), spr()], look: spr(), nod: spr(), bob: spr(), step: { from: 0, to: 0, t: 1 }, crank: 0, sag: 1, was: '' };
+const torso = M => mm(M, T(Math.sin(time * .7) * .016, .92 - PO.crouch.x, PO.back.x), RY(PO.twist.x), RX(PO.lean.x), T(0, -.92, 0));
+function rod() { // where the hands and the rod are, in the world
+  const M = mm(T(...WP), RY(yaw)), A = torso(M), el = PO.el.x, g = [.13, 1.12, -.3], d = [0, Math.sin(el), -Math.cos(el)], f = PO.flex;
+  return { M, A, g, d, tip: V.add(xf(A, V.mad(g, d, 2.35)), f.map(s => s.x)), b: V.mad(g, d, -.24) };
+}
+function updatePose(dt) {
+  let L = .012, tw = 0, C = .014, B = 0, el = .62, w = 8, z = .85, nod = 0, look = 0; const k = tension / 100, p = power / 100;
+  if (st === 'charge') { L = .13 * p - (over ? .1 + over * .3 : 0); tw = -.42 * p + (over ? Math.sin(time * 21) * .12 : 0); B = .06 * p - over * .06; C = .02 + .05 * p; el = .62 + 1.5 * p; w = 13; }
+  else if (st === 'cast') { const go = tt < .3; L = go ? -.2 : -.05; tw = go ? .34 : .08; B = go ? -.08 : -.02; C = .05; el = go ? .24 : .5; w = go ? 24 : 9; z = go ? .75 : .6; }
+  else if (st === 'wait' || st === 'nibble') { el = .5; C = st === 'nibble' ? .05 : .02; L = st === 'nibble' ? -.05 : .012; }
+  else if (st === 'bite') { el = .4; C = .07; L = -.08; w = 14; }
+  else if (st === 'recall') { el = 1.15; L = .1; w = 14; }
+  else if (st === 'reel') { L = .07 + .2 * k + (hold ? .05 : 0) - (surge ? .13 : 0); B = .05 + .07 * k; C = .06 + .07 * k; el = .84 + (hold ? .28 : 0) - (surge ? .26 : 0); tw = -.06 + (surge ? Math.sin(time * 9) * .07 : 0); w = surge ? 13 : 8; z = .6; }
+  if (react?.k === 'gutted') { L = -.24; C = .07; nod = -.45; }
+  spring(PO.lean, L, w, z, dt); spring(PO.twist, tw, w, z, dt); spring(PO.crouch, C, w, z, dt); spring(PO.back, B, w, z, dt); spring(PO.el, el, st === 'cast' ? w : Math.max(w, 11), z, dt);
+  // his head follows the thing he cares about
+  const at = bob && !sw ? [bob.x, bob.z] : st === 'idle' || st === 'charge' ? (q => [q[0], q[2]])(polar(aim, aimR)) : null;
+  if (at && !nod) { look = clamp(wrap(toYaw(...at) - yaw) - PO.twist.x, -.8, .8); nod = -clamp(Math.atan2(1.5 + WP[1], distTo(...at)) * .75, 0, .5) - PO.lean.x * .7; if (st === 'idle' && tt > 5 && Math.sin(time * .37) > .72) { look = Math.sin(time * .9) * .7; nod = 0; } }
+  spring(PO.look, look, 7, .9, dt); spring(PO.nod, nod, 7, .9, dt);
+  // feet stay where they are until he has turned far enough to need a step
+  const F0 = PO.step; if (st === 'walk' || PO.was === 'walk' || PO.was === '') { F0.from = F0.to = yaw; F0.t = 1; } else if (F0.t < 1) F0.t = Math.min(1, F0.t + dt / .42); else { const e = Math.abs(wrap(yaw - F0.to)); if (e > .26 || e > .05 && Math.abs(aim - yaw) < .01) { F0.from = F0.to; F0.to = yaw; F0.t = 0; } }
+  // the rod is a spring: it loads up, whips through and shivers to a stop
+  const A = torso(mm(T(...WP), RY(yaw))), e = PO.el.x, tip = xf(A, V.mad([.13, 1.12, -.3], [0, Math.sin(e), -Math.cos(e)], 2.35)), pull = bob && st !== 'cast' ? V.norm(V.sub([bob.x, 0, bob.z], tip)) : [0, -1, 0], bend = st === 'reel' ? .22 + tension * .0088 + (surge ? .22 + Math.sin(time * 23) * .07 : 0) : st === 'bite' ? .42 : st === 'nibble' && bob?.dip > .3 ? .2 : .05;
+  const o = xf(A, [0, 0, 0]), q = V.sub(xf(A, [0, Math.cos(e), Math.sin(e)]), o), lag = clamp(-PO.el.v * .075, -.75, .75); PO.flex.forEach((s, i) => spring(s, pull[i] * bend + q[i] * lag, 17, .26, dt));
+  if (st === 'reel' && hold || st === 'recall') PO.crank += dt * (surge ? 7 : 15);
+  // the float is pushed under, bobs back up and rides the ripples
+  if (st === 'wait' && PO.was === 'cast') { PO.bob = { x: 0, v: -1.9 }; PO.sag = .25; }
+  if (bob && ['wait', 'nibble', 'bite'].includes(st)) { spring(PO.bob, wave(bob.x, bob.z) - bob.dip * .13, 12, .2, dt); PO.sag = damp(PO.sag, st === 'bite' ? .15 : 1, st === 'bite' ? 9 : 1.1, dt); } else PO.bob = spr();
+  PO.was = st;
+}
+// ---------- legs ----------
+const UPL = .42, LOL = .415;
+function limb(a, b, fwd) { const y = V.norm(V.sub(b, a)), z = V.norm(V.mad(fwd, y, -V.dot(fwd, y)).map(v => -v)), x = V.cross(y, z); return [...x, 0, ...y, 0, ...z, 0, ...a, 1]; }
+function leg(b, M, H, s, f) { // f: { p: ankle in M, yaw, pitch }
+  const hip = xf(H, [s * .1, -.04, .004]), dir = m => { const q = xf(m, [0, 0, -1]), o = xf(m, [0, 0, 0]); return V.norm(V.sub(q, o)); }, fw = dir(mm(M, RY((f.yaw || 0) * .6)));
+  let d = V.sub(xf(M, f.p), hip); const l = clamp(V.len(d), .3, UPL + LOL - .003); d = V.norm(d); const an = V.mad(hip, d, l), a = (UPL * UPL - LOL * LOL + l * l) / (2 * l), h = Math.sqrt(Math.max(0, UPL * UPL - a * a)), pole = V.norm(V.mad(fw, d, -V.dot(fw, d))), kn = V.add(V.mad(hip, d, a), pole.map(v => v * h));
+  b.add(thighMesh, limb(hip, kn, fw)); b.add(shinMesh, limb(kn, an, fw)); const R = mm(M, RY(f.yaw || 0), RX(f.pitch || 0)); R[12] = an[0]; R[13] = an[1]; R[14] = an[2]; b.add(shoeMesh, R);
+}
+function body(b, M, A, mood, feet, look = 0, nod = 0) {
+  const H = mm(A, T(0, .92, 0)), br = Math.sin(time * 1.7) * .009; b.add(bodyMesh, mm(H, S(1 + br * .35, 1 + br * .25, 1 + br))); b.add(heads[mood], mm(H, T(0, .565, 0), RY(look), RX(nod)));
+  leg(b, M, H, -1, feet[0]); leg(b, M, H, 1, feet[1]);
+}
+const STAND = [{ p: [-.13, .08, -.05], yaw: .22 }, { p: [.14, .08, .07], yaw: -.26 }];
+function planted(y) { // where each foot is while he stands, stepping round one at a time
+  return STAND.map((f, k) => { const o = PO.step, u = clamp(o.t * 2 - k, 0, 1), a = o.from + wrap(o.to - o.from) * smooth(0, 1, u) - y, p = xf(RY(a), f.p); return { p: [p[0], .08 + Math.sin(u * Math.PI) * .07, p[2]], yaw: f.yaw + a, pitch: -Math.sin(u * Math.PI) * .3 }; });
+}
+// ---------- walking: the foot on the ground stays still while he passes over it ----------
+const cycle = v => .75 + .42 * v; // metres for two steps
+function gait(b) {
+  const v = walk.sp, m = smooth(.05, .9, v), r = clamp((v - 1.4) / 3.4, 0, 1), cyc = cycle(v), stance = Math.min(.62 - .2 * r, .74 / cyc), len = cyc * stance, c = Math.cos(walk.ph * TAU), up = Math.cos(walk.ph * TAU * 2);
+  const M = mm(T(walk.x, walk.y, walk.z), RY(walk.h), RZ(clamp(walk.turn * v * .012, -.14, .14))), A = mm(M, T(Math.sin(walk.ph * TAU) * .018 * m, .92 - .016 - (.028 + .035 * r) * m - up * (.012 + .022 * r) * m, 0), RY(c * .15 * m), RX(-(.045 + .15 * r) * m - walk.acc * .02), RZ(Math.sin(walk.ph * TAU) * .03 * m), T(0, -.92, 0));
+  const feet = [-1, 1].map(s => { const u = (walk.ph + (s > 0 ? .5 : 0)) % 1; let z, y, pitch; if (u < stance) { const k = u / stance, h = smooth(.62, 1, k); z = lerp(-len / 2, len / 2, k); y = h * .06; pitch = -.55 * h + (1 - smooth(0, .18, k)) * .22; } else { const q = (u - stance) / (1 - stance); z = lerp(len / 2, -len / 2, smooth(0, 1, q)); y = .06 * (1 - q) + Math.sin(Math.PI * Math.pow(q, .75)) * (.09 + .2 * r); pitch = lerp(-.55 - r * .6, .22, smooth(.1, .9, q)); }
+    const p = [s * lerp(.13, .085, m), .08 + y * m, z * m + (1 - m) * (s < 0 ? -.05 : .06)], g = xf(M, p); p[1] += clamp(floorY(g[0], g[2]) - walk.y, -.16, .16); return { p, yaw: s * -.12, pitch: pitch * m }; });
+  body(b, M, A, 'smile', feet, -c * .13 * m, .05 * r); reach(b, A, SHL, [-.29, lerp(.87, 1.04, r) + Math.abs(c) * .05 * m, lerp(-.02, -.14, r) + c * (.2 + .07 * r) * m], plainArm, [-.45, -.1, 1], 0);
+  const hy = 1.2 + up * .02 * m; reach(b, A, SHR, [.3, hy, -.22], inkArm, [.8, -1, .1], 0); const B = [.31, hy - .02, -.2]; seg(b, xf(A, [.29, hy - .1, -.42]), xf(A, B), .015, rgb(0x3a2418)); let q = xf(A, B); for (let k = 1; k <= 8; k++) { const u = k / 8, e = xf(A, [.31 + .05 * u, hy + .95 * u - u * u * (.1 + up * .07 * m), -.2 + 2 * u]); seg(b, q, e, lerp(.01, .003, u), RED); q = e; }
+}
+// ---------- fish ----------
+function drawFish(b, sp, M, wag, amp = 1) {
+  if (sp.eel) { const at = k => { const u = k / EN; return [Math.sin(wag * .8 - u * 7.5) * .055 * (.35 + u) * amp, 0, u - .47]; }, N = mm(M, S(sp.len)); for (let k = 0; k < EN; k++) { const p = at(k), q = at(k + 1); b.add(sp.eel[k], mm(N, T(...p), RY(Math.atan2(q[0] - p[0], q[2] - p[2])), S(1, 1, Math.hypot(q[0] - p[0], q[2] - p[2]) * EN * 1.12))); } return; }
+  b.add(sp.mesh, mm(M, S(sp.len)), [1, 1, 1, 10 * (1 + clamp(Math.round(amp * 10), 0, 30)) + ((wag % TAU) + TAU) % TAU]); // the shader bends the body from head to tail
+}
+const SHL = [-.212, 1.348, .008], SHR = [.212, 1.348, .008];
+function drawWurz(b) {
+  if (sw) {
+    const fly = st === 'fall', t = Math.min(tt, .8), p = t / .8, sink = st === 'sink', v0 = (-1.4 - WP[1] + 4.9 * .64) / .8;
+    const pos = fly ? [lerp(WP[0], sw.x, p), WP[1] + v0 * t - 4.9 * t * t, lerp(WP[2], sw.z, p)] : [sw.x, -1.42 - sw.s + Math.sin(time * 2.2) * .04, sw.z];
+    const M = mm(T(...pos), RY(fly ? yaw : Math.sin(time * .9) * .3), ...(fly ? [T(0, 1, 0), RX(-p * p * 6.1), T(0, -1, 0)] : [T(0, 1.4, 0), RZ(Math.sin(time * 3) * .09), RX(Math.sin(time * 1.7) * .08), T(0, -1.4, 0)])), w = sink ? time * 1.6 : time * 11, k = sink ? .1 : .19, q = sink ? time * 1.4 : time * 8;
+    body(b, M, M, 'wow', [-1, 1].map(s => ({ p: [s * .15, .2 + Math.cos(q + s * 1.6) * .08, Math.sin(q + s * 1.6) * .32 + .06], yaw: -s * .2, pitch: -.6 })), Math.sin(time * 5) * (sink ? .1 : .25)); reach(b, M, SHL, [-.42, 1.72 + Math.sin(w) * k, -.16 + Math.cos(w) * k * .6], plainArm, [-1, -.6, 0], 0); reach(b, M, SHR, [.42, 1.72 - Math.sin(w) * k, -.16 - Math.cos(w) * k * .6], inkArm, [1, -.6, 0], 0);
+    if (G.gear.bands) for (const s of [SHL, SHR]) b.add(bandMesh, mm(M, along(s, [s[0] * 1.9, s[1] + .02, -.08]), T(0, .13, 0)));
+    if (st === 'float' || st === 'rescue') { const q = st === 'rescue' ? [sw.x + .5, sw.z + .55] : [lerp(sw.x + 11, sw.x + .75, sw.duck), sw.z + .1]; b.add(duckMesh, mm(T(q[0], wave(...q) * 1.4 + .01, q[1]), RY(st === 'rescue' ? 2.6 : Math.PI / 2), RZ(Math.sin(time * 4) * .05), RX(Math.sin(time * 8) * .04), S(1.25))); if (Math.random() < .06) ripple(q[0], q[1], .3); }
+    return null;
+  }
+  if (st === 'walk') { gait(b); return null; }
+  if (st === 'caught' || modal === 'title') {
+    const title = modal === 'title', hop = st === 'caught' && !calm ? Math.abs(Math.sin(tt * 7.5)) * .11 * Math.max(0, 1 - tt / 1.1) : 0, sway = Math.sin(time * 1.1) * .014, M = mm(T(...(title ? [0, DECK, -2.55] : WP)), RY(title ? -.32 : -.12)), heavy = st === 'caught' && got.len > 1.2;
+    const G1 = st === 'caught' && gag && tt < 4, sl = G1 && tt < 2.7 ? Math.sin((tt - 1.5) * 15.7) : 0, A = mm(M, T(sway, .905 + hop - (heavy ? .035 : 0), heavy ? .04 : 0), RY(Math.sin(time * .8) * .03), RX(heavy ? .09 : .01), RZ(sway * -1.2), T(0, -.92, 0)), feet = STAND.map(f => ({ ...f, p: [f.p[0], f.p[1] + hop * .9, f.p[2]], pitch: -hop * 2.4 }));
+    body(b, M, A, title ? 'smile' : G1 && got.id !== 'gold' ? got.id === 'eel' || got.id === 'keith' ? 'grit' : 'wow' : 'grin', feet, title ? Math.sin(time * .5) * .16 : G1 && !heavy ? sl * .18 : 0, title ? Math.sin(time * .37) * .03 : heavy ? -.12 : 0);
+    if (title) { reach(b, A, SHL, [-.29, .95, -.14], plainArm, [-1, 0, .6], 0); reach(b, A, SHR, [.37, 1.16, -.3], inkArm, [1, -.5, .1], 0); const B = xf(M, [.37, .05, -.3]), C = xf(M, [.42, 3, -.34]); seg(b, B, xf(M, [.38, 1.2, -.312]), .013, rgb(0x3a2418)); seg(b, B, C, .006, RED); return null; }
+    const hy = got.len > 2 ? .78 : heavy ? 1.1 : 1.78;
+    if (heavy) { reach(b, A, SHL, [-.33, hy, -.3], plainArm, [-1, -.3, .2], 0); reach(b, A, SHR, [.33, hy, -.3], inkArm, [1, -.3, .2], 0); drawFish(b, got, mm(A, T(got.id === 'pike' ? sl * .06 : 0, hy + .06 + (got.id === 'pike' || got.id === 'keith' ? Math.abs(sl) * .07 : 0), -.36 - got.len * .03), RY(Math.PI / 2), RX(Math.sin(time * 8) * .05 + (G1 && got.id !== 'gold' ? sl * .16 : 0))), time * (G1 ? 26 : 9), G1 ? 2.4 : .7); }
+    else { reach(b, A, SHL, [-.4, 1.9, -.05], plainArm, [-1, -.2, .1], 0); reach(b, A, SHR, [.36, 1.7, -.3], inkArm, [1, -.4, 0], 0); const F1 = mm(A, T(.36 - (got.id === 'bream' ? Math.abs(sl) * .2 : 0), 1.73 - got.len * .42, -.34), RZ(Math.sin(time * 5) * .09 + (got.id === 'perch' || got.id === 'trout' ? Math.max(0, sl) * -2.1 : 0)), RY(1.2), RX(got.junk ? 0 : Math.PI / 2)); got.junk ? b.add(got.mesh, mm(F1, S(got.len))) : drawFish(b, got, F1, time * 12, .6 + .7 * Math.max(0, Math.sin(time * 1.9))); }
+    return null;
+  }
+  const r = rod(), hop = react?.k === 'yes' && !calm ? Math.abs(Math.sin(react.t * 8.5)) * .1 * Math.max(0, 1 - react.t) : 0, A = mm(T(0, hop, 0), r.A), feet = planted(yaw).map(f => ({ ...f, p: [f.p[0], f.p[1] + hop, f.p[2]], pitch: f.pitch - hop * 2 }));
+  body(b, r.M, A, st === 'bite' || over ? 'wow' : st === 'reel' ? 'grit' : 'smile', feet, PO.look.x, PO.nod.x);
+  const g = xf(A, r.g), butt = xf(A, r.b), dir = V.norm(V.sub(g, butt)), reelAt = V.mad(r.g, r.d, .13), winding = st === 'reel' || st === 'recall', c = PO.crank, knob = V.add(reelAt, [-.095, -.055 + Math.sin(c) * .045, Math.cos(c) * .045]);
+  reach(b, A, SHL, winding ? V.add(knob, [-.03, -.03, .06]) : V.add(r.b, [-.02, 0, 0]), plainArm, [-.8, -1, .2], 0); reach(b, A, SHR, r.g, inkArm, [.8, -1, .2], 0);
+  // cork grip, reel with a turning handle, then the bending blank with its rings
+  seg(b, butt, V.mad(g, dir, .17), .0155, rgb(0xb98a57)); seg(b, V.mad(butt, dir, -.03), butt, .02, rgb(0x2b2d30)); const hub = xf(A, V.add(reelAt, [0, -.055, 0])); seg(b, xf(A, V.add(reelAt, [-.035, -.055, 0])), xf(A, V.add(reelAt, [.035, -.055, 0])), .036, STEEL); seg(b, xf(A, reelAt), hub, .007, STEEL); seg(b, xf(A, V.add(reelAt, [-.05, -.055, 0])), xf(A, knob), .005, STEEL); seg(b, xf(A, knob), xf(A, V.add(knob, [-.03, 0, 0])), .01, rgb(0x1c1d20));
+  const fl = PO.flex.map(s => s.x), L0 = 2.05; let p = V.mad(g, dir, .16); for (let k = 1; k <= 12; k++) { const u = k / 12, q = V.add(V.mad(g, dir, .16 + L0 * u - V.dot(fl, fl) * .2 * u * u), fl.map(v => v * u * u)); seg(b, p, q, lerp(.0095, .0022, u), k % 3 ? RED : rgb(0x7d1d10)); p = q; } return p;
+}
+function line(b, tip) {
+  const w = [.8, .82, .8]; if (!tip) return; if (!bob) { const s = PO.flex, e = V.add(tip, [-s[0].v * .03, -.5, -s[2].v * .03]); seg(b, tip, e, .003, w); b.add(bobMesh, mm(T(...e), S(.6))); return; }
+  const f = st === 'reel', fly = st === 'cast' || st === 'recall', y = fly ? bob.y || 0 : PO.bob.x, e = f ? [bob.x, -.02, bob.z] : [bob.x, y + .06, bob.z], sag = f ? Math.max(.01, .22 - tension * .004) : fly ? .3 : PO.sag; let p = tip;
+  for (let k = 1; k <= 16; k++) { const u = k / 16, q = tip.map((v, i) => lerp(v, e[i], u)); q[1] = Math.max(.012, q[1] - Math.sin(u * Math.PI) * sag + (f ? Math.sin(time * 60) * .004 * Math.sin(u * Math.PI * 2) : 0)); seg(b, p, q, .003 + u * .005, w); p = q; }
+  if (!f) { b.add(bobMesh, mm(T(bob.x, y, bob.z), RZ(Math.cos(bob.x * 1.3 + time * 1.9) * .12 + bob.dip * .25), RX(Math.cos(bob.z * 1.7 - time * 1.4) * .12 + PO.bob.v * .12), S(1.25))); if (!fly) b.add(lureMesh, mm(T(bob.x, -.35 + y, bob.z), RY(time))); }
+}
 </script>
 
 <script>
@@ -935,15 +1079,19 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; drag = n
 document.addEventListener('visibilitychange', () => { if (document.hidden && !modal) show('pause'); });
 
 // ---------- walking between spots ----------
-const walk = { x: 0, y: DECK, z: -2.55, h: 0, ph: 0, sp: 0, sx: 0, sz: 0, go: null, near: 0 };
-function setOff() { if (st !== 'idle' || modal) return; miss = null; Object.assign(walk, { x: WP[0], y: WP[1], z: WP[2], h: yaw, sp: 0, sx: 0, sz: 0, go: null, near: G.spot }); fish = []; if (gull) gull = null; set('walk'); sayT = 0; }
+const walk = { x: 0, y: DECK, z: -2.55, h: 0, ph: 0, sp: 0, vx: 0, vz: 0, acc: 0, turn: 0, sx: 0, sz: 0, go: null, near: 0 };
+function setOff() { if (st !== 'idle' || modal) return; miss = null; Object.assign(walk, { x: WP[0], y: WP[1], z: WP[2], h: yaw, sp: 0, vx: 0, vz: 0, acc: 0, turn: 0, sx: 0, sz: 0, go: null, near: G.spot }); fish = []; if (gull) gull = null; set('walk'); sayT = 0; }
 function walkTo(k) { const s = SPOTS[k], here = [walk.x, pathZ(walk.x)], pts = []; if (walk.z < zNear(walk.x) + 1.4 || Math.abs(walk.x) < 1 && walk.z < 3.7) pts.push([onJetty(walk.x, walk.z) ? 0 : walk.x, Math.max(here[1], onJetty(walk.x, walk.z) ? 3.75 : -9)]); const n = Math.max(1, Math.ceil(Math.abs(s.x - walk.x) / 3)); for (let i = 1; i <= n; i++) { const x = lerp(walk.x, s.x, i / n); pts.push([x, Math.abs(x) < 1.2 ? 3.75 : pathZ(x)]); } pts.push([s.x, s.z]); walk.go = Math.hypot(walk.x - s.x, walk.z - s.z) < .5 ? null : pts; walk.to = k; if (!walk.go) settle(k); }
 function settle(k) { const s = SPOTS[k]; G.spot = k; WP[0] = s.x; WP[1] = s.y; WP[2] = s.z; walk.go = null; aim = yaw = -.3; aimR = 9; miss = null; fish = []; stock(); $('stick').hidden = true; save(); idle(); const left = Object.keys(s.w).filter(i => !G.ink.includes(i)).length; talk(s.n + '. ' + (left ? left + ' new fish here.' : 'Caught them all here.'), 3); }
 function stroll(dt) {
-  let dx = walk.sx + (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0), dz = walk.sz + (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW && tt > .4 ? 1 : 0), l = Math.hypot(dx, dz);
-  if (l > .15) walk.go = null; else if (walk.go) { const [gx, gz] = walk.go[0]; dx = gx - walk.x; dz = gz - walk.z; l = Math.hypot(dx, dz); if (l < .16) { walk.go.shift(); if (!walk.go.length) return settle(walk.to); return; } dx /= l; dz /= l; l = 1; }
-  if (l > .15) { const m = Math.min(1, l), v = (walk.go ? 6 : 4) * m * dt, nx = walk.x + dx / l * v, nz = walk.z + dz / l * v, free = !!walk.go; if (free || canWalk(nx, walk.z)) walk.x = nx; if (free || canWalk(walk.x, nz)) walk.z = nz; let e = Math.atan2(-dx, -dz) - walk.h; walk.h += Math.atan2(Math.sin(e), Math.cos(e)) * Math.min(1, dt * 11); const was = Math.floor(walk.ph / Math.PI); walk.ph += dt * (walk.go ? 13 : 10) * m; if (Math.floor(walk.ph / Math.PI) !== was) hiss(.09, onJetty(walk.x, walk.z) ? 900 : 480, .08); walk.sp = damp(walk.sp, m, 10, dt); } else walk.sp = damp(walk.sp, 0, 10, dt);
-  walk.y = damp(walk.y, floorY(walk.x, walk.z), 14, dt); walk.near = SPOTS.findIndex(s => Math.hypot(s.x - walk.x, s.z - walk.z) < 1.7);
+  let dx = walk.sx + (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0), dz = walk.sz + (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW && tt > .4 ? 1 : 0), l = Math.hypot(dx, dz), want = 3.2 * Math.min(1, l);
+  if (l > .15) walk.go = null; else if (walk.go) { const last = walk.go.length === 1, [gx, gz] = walk.go[0]; dx = gx - walk.x; dz = gz - walk.z; l = Math.hypot(dx, dz); if (l < (last ? .14 : .55)) { walk.go.shift(); if (!walk.go.length) return settle(walk.to); } want = last ? Math.min(5.6, 1.1 + l * 3) : 5.6; } else want = 0;
+  // he takes a moment to get going and to stop
+  const k = l > .01 && want ? want / l : 0, was = walk.sp; walk.vx = damp(walk.vx, dx * k, walk.go ? 11 : 7, dt); walk.vz = damp(walk.vz, dz * k, walk.go ? 11 : 7, dt);
+  const nx = walk.x + walk.vx * dt, nz = walk.z + walk.vz * dt, free = !!walk.go; if (free || canWalk(nx, walk.z)) walk.x = nx; else walk.vx = 0; if (free || canWalk(walk.x, nz)) walk.z = nz; else walk.vz = 0;
+  walk.sp = Math.hypot(walk.vx, walk.vz); walk.acc = damp(walk.acc, clamp((walk.sp - was) / Math.max(dt, .001), -9, 9), 9, dt); const e = walk.sp > .2 ? wrap(Math.atan2(-walk.vx, -walk.vz) - walk.h) : 0, turn = e * Math.min(1, dt * 9); walk.h += turn; walk.turn = damp(walk.turn, turn / Math.max(dt, .001), 8, dt);
+  const step0 = Math.floor(walk.ph * 2); walk.ph += walk.sp * dt / cycle(walk.sp); if (Math.floor(walk.ph * 2) !== step0 && walk.sp > .5) hiss(.09, onJetty(walk.x, walk.z) ? 900 : 480, .08);
+  walk.y = damp(walk.y, floorY(walk.x, walk.z), 12, dt); walk.near = SPOTS.findIndex(s => Math.hypot(s.x - walk.x, s.z - walk.z) < 1.7);
 }
 function jump(f) { if (!f.j) f.j = .001; }
 function idle() { set('idle'); gag = 0; bob = hooked = null; tension = power = 0; hold = false; }
@@ -971,10 +1119,10 @@ function step(dt) {
   if (keithT > 0 && st === 'idle' && (keithT -= dt) <= 0) { talk('Something massive moved by Deep Rocks...', 5); tone(.5, 60, 35, 1.4, 'sawtooth'); shake = .5; }
   if (G.spot === 2 && G.ink.length >= 5 && keithT <= 0 && !fish.some(f => f.sp.id === 'keith') && ['idle', 'wait'].includes(st) && Math.random() < dt / 7) spawn(FISH[7]);
   for (const f of fish) {
-    f.cool -= dt; if (f.j && (f.j += dt) > .75) { f.j = 0; splash(f.x, f.z, 1 + f.sp.len); hiss(.18, 1500, .3); } if (f.mood !== 'swim') continue;
-    f.v = damp(f.v, f.sp.id === 'keith' ? .5 : .62, .7, dt); if ((f.turn -= dt) < 0) { f.turn = rnd(1.5, 4); f.dir += rnd(-.9, .9); }
+    f.cool -= dt; f.sw = (f.sw ?? f.ph) + dt * (f.mood === 'hooked' ? surge ? 25 : 13 : 2.5 + (f.v || 0) * 7); if (f.j && (f.j += dt) > .75) { f.j = 0; splash(f.x, f.z, 1 + f.sp.len); hiss(.18, 1500, .3); } if (f.mood !== 'swim') continue;
+    f.v = damp(f.v, f.sp.id === 'keith' ? .4 : .34, .8, dt); if ((f.turn -= dt) < 0) { f.turn = rnd(1.2, 3.6); f.dir += rnd(-.9, .9); f.v = Math.max(f.v, rnd(.7, 1.5)); } // a kick of the tail, then a glide
     const lo = z0() - f.sp.d[0] * 21, hi = z0() - f.sp.d[1] * 21; if (f.cool <= 0) { if (f.z > lo) f.dir = rnd(-.6, .6); if (f.z < hi) f.dir = Math.PI + rnd(-.6, .6); if (f.x > WP[0] + 14) f.dir = Math.PI / 2; if (f.x < WP[0] - 14) f.dir = -Math.PI / 2; }
-    let e = f.dir - f.h; e = Math.atan2(Math.sin(e), Math.cos(e)); f.h += e * Math.min(1, dt * 2.4); f.x -= Math.sin(f.h) * f.v * dt; f.z = clamp(f.z - Math.cos(f.h) * f.v * dt, zFar(f.x) + 1.6, z0() + .7);
+    let e = f.dir - f.h; e = Math.atan2(Math.sin(e), Math.cos(e)); f.h += e * Math.min(1, dt * 2.4); f.roll = damp(f.roll || 0, clamp(e, -1, 1) * .4, 3, dt); f.x -= Math.sin(f.h) * f.v * dt; f.z = clamp(f.z - Math.cos(f.h) * f.v * dt, zFar(f.x) + 1.6, z0() + .7);
     if (Math.random() < dt * .012 && Math.abs(f.x - WP[0]) < 14) { splash(f.x, f.z, .6); if (f.sp.id !== 'keith') jump(f); }
   }
   fish = fish.filter(f => Math.abs(f.x - WP[0]) < 23);
@@ -982,7 +1130,8 @@ function step(dt) {
   if (st === 'walk') return stroll(dt);
   if (st === 'recall') { const p = clamp(tt / .6, 0, 1), to = rod().tip; bob.x = lerp(bob.from[0], to[0], p); bob.z = lerp(bob.from[2], to[2], p); bob.y = lerp(0, to[1] - .5, p) + Math.sin(p * Math.PI) * .7; if (p === 1) idle(); return; }
   if (st === 'charge') { power = Math.min(100, power + dt * 46); if (power >= 100 && (over += dt) > 1) { if (chill) cast(); else fall('Whoa whoa WHOA'); } }
-  else if (st === 'cast') { const p = clamp(tt / .8, 0, 1), to = polar(bob.a, bob.r); bob.x = lerp(bob.from[0], to[0], p); bob.z = lerp(bob.from[2], to[2], p); bob.y = lerp(bob.from[1], 0, p * p) + Math.sin(p * Math.PI) * 1.8; if (p === 1) {
+  else if (st === 'cast') { const T1 = .55 + bob.r * .022, t = Math.min(tt, T1), p = t / T1, to = polar(bob.a, bob.r); bob.x = lerp(bob.from[0], to[0], p); bob.z = lerp(bob.from[2], to[2], p); bob.y = bob.from[1] * (1 - p) + 4.9 * t * (T1 - t); // a proper throw, under gravity
+    if (p === 1) {
       bob.y = 0; miss = null; splash(bob.x, bob.z, 1.3); tone(.3, 420, 140, .16); set('wait'); const g = polar(aim, aimR), bonk = fish.find(f => !f.sp.junk && f.cool <= 0 && Math.hypot(f.x - bob.x, f.z - bob.z) < .5); bob.hit = Math.hypot(g[0] - bob.x, g[2] - bob.z) < .9;
       if (bob.hit) { react = { k: 'yes', t: 0 }; talk(pick(['Bang on!', 'Right on the money.', 'Look at that!']), 1.6); tone(.14, 880, 1320, .16, 'triangle', .08); } if (bonk) { jump(bonk); talk('Sorry, mate!', 1.6); } did('land', bob.hit); } }
   else if (st === 'wait') {
@@ -999,8 +1148,9 @@ function step(dt) {
     const f = hooked, s = f.sp.s; surgeT -= dt;
     if (surgeT <= 0) { surge = surge ? 0 : 1; surgeT = surge ? rnd(.6, 1 + s * .12) : rnd(1.9, 3.4); if (surge && s > 0 && !f.sp.junk) { f.side = Math.random() < .5 ? -1 : 1; splash(f.x, f.z, 1 + s * .2); hiss(.2, 1500, .3); if (s >= 2) jump(f); } }
     if (f.sp.junk || s === 0) surge = 0;
-    if (hold) { bob.r -= 4.3 / (1 + s * .12) * (surge ? .25 : 1) * dt; tension += (17 + s * 5) * (surge ? 1.25 : 1) * (1 - G.gear.line * .12) * dt; if ((time * 12 | 0) !== ((time - dt) * 12 | 0)) tone(.035, 1100 + tension * 8, 1000, .02, 'square'); }
-    else { bob.r += (.15 + s * .04) * (surge ? 1.8 : 1) * dt; tension -= (surge ? 34 : 58) * dt; }
+    bob.rv = damp(bob.rv || 0, hold ? -4.3 / (1 + s * .12) * (surge ? .25 : 1) : (.15 + s * .04) * (surge ? 1.8 : 1), 9, dt); bob.r += bob.rv * dt;
+    if (hold) { tension += (17 + s * 5) * (surge ? 1.25 : 1) * (1 - G.gear.line * .12) * dt; if ((time * 12 | 0) !== ((time - dt) * 12 | 0)) tone(.035, 1100 + tension * 8, 1000, .02, 'square'); }
+    else { tension -= (surge ? 34 : 58) * dt; }
     tension = Math.max(0, tension); bob.r = Math.min(bob.r, bob.r0 + 2, 26.3); if (surge) bob.a = clamp(bob.a + f.side * dt * 1.6 / Math.max(3, bob.r), -.85, .85);
     const p = polar(bob.a, bob.r), q = surge ? Math.sin(time * 19) * .12 : 0; f.x = p[0] + q; f.z = p[2]; const want = surge ? bob.a + f.side * 1.3 : hold ? bob.a + Math.PI : bob.a; let e = want - f.h; f.h += Math.atan2(Math.sin(e), Math.cos(e)) * Math.min(1, dt * 6);
     bob.x = f.x - Math.sin(f.h) * f.sp.len * .5; bob.z = f.z - Math.cos(f.h) * f.sp.len * .5; if (Math.random() < dt * (surge ? 12 : 3)) splash(f.x, f.z, surge ? .7 : .25); if (surge && !calm) shake = Math.max(shake, s * .035);
@@ -1032,48 +1182,6 @@ function step(dt) {
 const F = { terrain, water, statics, grass, scene: new Batch, vm: new Batch, ghost: new Batch, lights: [], parts: [], rings: [] };
 let cam = { e: [2, 2, -6], t: [0, 1.5, -2.5] }, camM = I(), curFov = .9, lastView = '';
 const lookAt = (e, t) => { const z = V.norm(V.sub(e, t)), x = V.norm(V.cross([0, 1, 0], z)), y = V.cross(z, x); return [...x, 0, ...y, 0, ...z, 0, ...e, 1]; };
-function rod() { // where the hands and the rod are, in the world
-  const M = mm(T(...WP), RY(yaw)); let el = .62; if (st === 'charge') el = .62 + power * .0155; else if (st === 'cast') el = lerp(2.2, .32, clamp(tt / .18, 0, 1)); else if (st === 'wait' || st === 'nibble') el = .5; else if (st === 'bite') el = .38; else if (st === 'recall') el = 1; else if (st === 'reel') el = .95 + (hold ? .22 : 0);
-  const g = [.13, 1.12, -.3], d = [0, Math.sin(el), -Math.cos(el)]; return { M, g, d, tip: xf(M, V.mad(g, d, 2.35)), b: V.mad(g, d, -.24) };
-}
-function drawFish(b, sp, M, wag, amp = 1) {
-  if (sp.eel) { const at = k => { const u = k / EN; return [Math.sin(wag * .8 - u * 7.5) * .055 * (.35 + u) * amp, 0, u - .47]; }, N = mm(M, S(sp.len)); for (let k = 0; k < EN; k++) { const p = at(k), q = at(k + 1); b.add(sp.eel[k], mm(N, T(...p), RY(Math.atan2(q[0] - p[0], q[2] - p[2])), S(1, 1, Math.hypot(q[0] - p[0], q[2] - p[2]) * EN * 1.12))); } return; } b.add(sp.mesh, mm(M, S(sp.len))); if (sp.tail) b.add(sp.tail, mm(M, S(sp.len), T(0, 0, .33), RY(Math.sin(wag) * .55))); }
-function body(b, M, mood, legs) {
-  const H = mm(M, T(0, .92, 0)), br = Math.sin(time * 1.8) * .004; b.add(bodyMesh, mm(H, S(1, 1 + br, 1))); b.add(heads[mood], mm(H, T(0, .565, 0), RX(legs === true ? 0 : -.05)));
-  for (const s of [-1, 1]) b.add(legMesh, mm(H, T(s * .115, -.02, 0), RZ(s * .06), RX(legs === 'walk' ? s * Math.sin(walk.ph) * .62 * walk.sp : legs ? Math.sin(time * 9 + s * 1.6) * .7 : s * .07)));
-}
-const SHL = [-.222, 1.37, 0], SHR = [.222, 1.37, 0];
-function drawWurz(b) {
-  if (sw) {
-    const fly = st === 'fall', p = clamp(tt / .8, 0, 1), sink = st === 'sink';
-    const pos = fly ? [lerp(WP[0], sw.x, p), lerp(DECK, -1.4, p * p) + Math.sin(p * Math.PI) * .9, lerp(WP[2], sw.z, p)] : [sw.x, -1.42 - sw.s + Math.sin(time * 2.2) * .04, sw.z];
-    const M = mm(T(...pos), RY(fly ? yaw : Math.sin(time * .9) * .3), ...(fly ? [T(0, 1, 0), RX(-p * 6.1), T(0, -1, 0)] : [T(0, 1.4, 0), RZ(Math.sin(time * 3) * .09), T(0, -1.4, 0)])), w = sink ? time * 1.6 : time * 11, k = sink ? .1 : .19;
-    body(b, M, 'wow', true); const L = reach(b, M, SHL, [-.42, 1.72 + Math.sin(w) * k, -.16], plainArm, [-1, -.6, 0], 0), R2 = reach(b, M, SHR, [.42, 1.72 - Math.sin(w) * k, -.16], inkArm, [1, -.6, 0], 0);
-    if (G.gear.bands) for (const s of [SHL, SHR]) b.add(bandMesh, mm(M, along(s, [s[0] * 1.9, s[1] + .02, -.08]), T(0, .13, 0)));
-    if (st === 'float' || st === 'rescue') { const q = st === 'rescue' ? [sw.x + .5, sw.z + .55] : [lerp(sw.x + 11, sw.x + .75, sw.duck), sw.z + .1]; b.add(duckMesh, mm(T(q[0], Math.sin(time * 3) * .02, q[1]), RY(st === 'rescue' ? 2.6 : Math.PI / 2), RZ(Math.sin(time * 4) * .05), S(1.25))); if (Math.random() < .06) ripple(q[0], q[1], .3); }
-    return null;
-  }
-  if (st === 'walk') {
-    const M = mm(T(walk.x, walk.y + Math.abs(Math.sin(walk.ph)) * .035 * walk.sp, walk.z), RY(walk.h)), k = Math.sin(walk.ph) * walk.sp; body(b, M, 'smile', 'walk'); reach(b, M, SHL, [-.3, .86, .04 - k * .26], plainArm, [-.5, 0, 1], 0);
-    reach(b, M, SHR, [.3, 1.28, -.2], inkArm, [.8, -1, .1], 0); seg(b, xf(M, [.3, 1.17, -.46]), xf(M, [.3, 1.33, -.1]), .015, rgb(0x3a2418)); seg(b, xf(M, [.3, 1.33, -.1]), xf(M, [.34, 2.25, 1.75]), .007, RED); return null;
-  }
-  const r = rod(), wob = over ? Math.sin(time * 22) * .05 + over * .2 : 0, lean = st === 'charge' ? power * .0012 - wob * 1.4 : st === 'reel' ? (hold ? .1 : -.02) - (surge ? .09 : 0) : 0, cheer = st === 'caught' || modal === 'title';
-  const M = cheer ? mm(T(...(modal === 'title' ? [0, DECK, -2.55] : WP)), RY(modal === 'title' ? -.32 : -.12)) : mm(r.M, react?.k === 'yes' && !calm ? T(0, Math.abs(Math.sin(react.t * 8.5)) * .13 * Math.max(0, 1 - react.t), 0) : I(), RX(lean - (react?.k === 'gutted' ? Math.sin(Math.min(1, react.t / 1.1) * Math.PI) * .32 : 0)));
-  const G1 = st === 'caught' && gag && tt < 4, sl = G1 && tt < 2.7 ? Math.sin((tt - 1.5) * 15.7) : 0;
-  body(b, M, modal === 'title' ? 'smile' : cheer ? G1 && got.id !== 'gold' ? got.id === 'eel' || got.id === 'keith' ? 'grit' : 'wow' : 'grin' : st === 'bite' || over ? 'wow' : st === 'reel' ? 'grit' : 'smile');
-  if (st === 'caught') { const big = got.len > 1.2, hy = got.len > 2 ? .78 : big ? 1.1 : 1.78, a = [-.33, hy, -.3], c = [.33, hy, -.3]; if (big) { reach(b, M, SHL, a, plainArm, [-1, -.3, .2], 0); reach(b, M, SHR, c, inkArm, [1, -.3, .2], 0); drawFish(b, got, mm(M, T(got.id === 'pike' ? sl * .06 : 0, hy + .06 + (got.id === 'pike' || got.id === 'keith' ? Math.abs(sl) * .07 : 0), -.36 - got.len * .03), RY(Math.PI / 2), RX(Math.sin(time * 8) * .05 + (G1 && got.id !== 'gold' ? sl * .16 : 0))), time * (G1 ? 26 : 12), G1 ? 2.4 : 1); } else { reach(b, M, SHL, [-.4, 1.9, -.05], plainArm, [-1, -.2, .1], 0); reach(b, M, SHR, [.36, 1.7, -.3], inkArm, [1, -.4, 0], 0); drawFish(b, got, mm(M, T(.36 - (got.id === 'bream' ? Math.abs(sl) * .2 : 0), 1.73 - got.len * .42, -.34), RZ(Math.sin(time * 9) * .12 + (got.id === 'perch' || got.id === 'trout' ? Math.max(0, sl) * -2.1 : 0)), RY(1.2), RX(got.junk ? 0 : Math.PI / 2)), time * 14); } return null; }
-  if (modal === 'title') { reach(b, M, SHL, [-.29, .95, -.14], plainArm, [-1, 0, .6], 0); reach(b, M, SHR, [.37, 1.16, -.3], inkArm, [1, -.5, .1], 0); const A = xf(M, [.37, .66, -.3]), B = xf(M, [.42, 3, -.34]); seg(b, A, xf(M, [.378, 1.2, -.308]), .015, rgb(0x3a2418)); seg(b, A, B, .007, RED); return null; }
-  reach(b, M, SHL, r.b, plainArm, [-.7, -1, .2], 0); reach(b, M, SHR, r.g, inkArm, [.8, -1, .2], 0);
-  // the rod bends towards whatever is on the end of it
-  const g = xf(M, r.g), butt = xf(M, r.b), dir = V.norm(V.sub(g, butt)), pull = bob && st !== 'cast' ? V.norm(V.sub([bob.x, 0, bob.z], g)) : [0, -1, 0], bend = st === 'reel' ? .25 + tension * .0085 + (surge ? .2 : 0) : st === 'bite' ? .4 : .06;
-  seg(b, butt, V.mad(g, dir, .16), .015, rgb(0x3a2418)); b.add(unit, mm(T(...V.mad(g, dir, -.1)), M.slice(0, 12).concat([0, 0, 0, 1]), T(-.04, -.07, 0), RZ(-Math.PI / 2), S(.045, .08, .045)), [...STEEL, 1]);
-  let p = V.mad(g, dir, .16); for (let k = 1; k <= 9; k++) { const u = k / 9, q = V.add(V.mad(g, dir, .16 + 2.05 * u), pull.map(v => v * bend * u * u)); seg(b, p, q, lerp(.01, .003, u), RED); p = q; } return p;
-}
-function line(b, tip) {
-  const w = [.8, .82, .8]; if (!tip) return; if (!bob) { const e = V.add(tip, [0, -.5, 0]); seg(b, tip, e, .003, w); b.add(bobMesh, mm(T(...e), S(.6))); return; }
-  const f = st === 'reel', e = f ? [bob.x, -.02, bob.z] : [bob.x, (bob.y || 0) + .06, bob.z], sag = f ? .02 : st === 'cast' || st === 'recall' ? .3 : 1; let p = tip; for (let k = 1; k <= 14; k++) { const u = k / 14, q = tip.map((v, i) => lerp(v, e[i], u)); q[1] = Math.max(.012, q[1] - Math.sin(u * Math.PI) * sag); seg(b, p, q, .0035 + u * .006, w); p = q; }
-  if (!f) { const y = bob.y || 0; b.add(bobMesh, mm(T(bob.x, y + Math.sin(time * 2) * .02 - bob.dip * .1, bob.z), RZ(bob.dip * .3), S(1.25))); if (st !== 'cast' && st !== 'recall') b.add(lureMesh, mm(T(bob.x, -.35, bob.z), RY(time))); }
-}
 function shot() { // where the camera wants to be: [eye, target, field of view]
   const tall = canvas.clientHeight > canvas.clientWidth, a = yaw * .75, rot = p => xf(mm(T(WP[0], 0, WP[2]), RY(a)), p);
   if (modal === 'title') return tall ? [[1.0, 1.9, -6.6], [.05, .75, -2.55], .8] : [[1.1, 2.0, -5.6], [-.95, 1.62, -2.55], .72];
@@ -1091,7 +1199,7 @@ function draw(dt) {
   const b = F.scene; b.clear(); F.ghost.clear(); F.time = time;
   b.add(jettyMesh, I()); b.add(padsMesh, I()); { const [x, z] = spot().bucket, y = SPOTS[G.spot].y; b.add(bucketMesh, T(x, y, z)); if (G.haul > 0) drawFish(b, FISH[1], mm(T(x + .05, y + .38, z), RX(1.2)), 0); if (G.haul > 4) drawFish(b, FISH[2], mm(T(x - .06, y + .36, z + .04), RY(2), RX(1.1)), 0); }
   const fy = groundY(-5.5, 8); b.add(fireM, T(-5.5, fy, 8)); for (const q of [0, 1, 2]) b.add(flameM, mm(T(-5.5 + (q - 1) * .1, fy + .08, 8), RY(time * (2 + q)), S(.8, .8 + Math.sin(time * 9 + q * 2) * .22, .8))); b.add(tentM, mm(T(-8.6, groundY(-8.6, 10), 10), RY(2.3), S(1.25)));
-  for (const f of fish) { const near = f === hooked; if (f.sp.junk) b.add(f.sp.mesh, mm(T(f.x, near && st === 'reel' ? -.1 : -.35, f.z), RY(f.h), RX(.4))); else drawFish(b, f.sp, mm(T(f.x, near && st === 'reel' ? -.03 - f.sp.len * .02 + (surge ? Math.abs(Math.sin(time * 9)) * .2 : 0) + leap(f) : -.2 - f.sp.len * .06 + leap(f) * 1.1, f.z), RY(f.h), RX(f.j ? .9 - f.j / .75 * 1.8 : 0), RZ(near && surge ? Math.sin(time * 16) * .5 : 0)), time * (near && st === 'reel' ? 16 : 5 + f.v * 3) + f.ph); }
+  for (const f of fish) { const near = f === hooked; if (f.sp.junk) b.add(f.sp.mesh, mm(T(f.x, near && st === 'reel' ? -.1 : -.35, f.z), RY(f.h), RX(.4))); else drawFish(b, f.sp, mm(T(f.x, near && st === 'reel' ? -.03 - f.sp.len * .02 + (surge ? Math.abs(Math.sin(time * 9)) * .2 : 0) + leap(f) : -.2 - f.sp.len * .06 + leap(f) * 1.1, f.z), RY(f.h), RX(f.j ? .9 - f.j / .75 * 1.8 : 0), RY(near && surge ? Math.sin(time * 13) * .3 : 0), RZ(near && surge ? Math.sin(time * 16) * .5 : f.roll || 0)), f.sw ?? 0, near && st === 'reel' ? surge ? 1.8 : 1.1 : .4 + (f.v || 0) * .55); }
   line(b, drawWurz(b));
   if (st === 'idle' && !modal || st === 'charge') { for (let r = 3.8 + time * .8 % 1.5; r < aimR - .8; r += 1.5) { const p = polar(yaw, r); b.add(markMesh, mm(T(p[0], .03, p[2]), S(.13))); } const p = polar(yaw, aimR); b.add(targetMesh, mm(T(p[0], .04, p[2]), S(1 + aimR * .02))); } // aim line and target
   if (st === 'charge') { const p = polar(yaw, 3.6 + power * .222); b.add(markMesh, mm(T(p[0], .05, p[2]), S(1 + Math.sin(time * 8) * .06))); }
@@ -1149,12 +1257,12 @@ $('gull').onclick = shoo; $('goal').onclick = () => { swapGoal(); canvas.focus({
 function goLight() { touchy = true; if (!lowPower) { lowPower = true; resScale = Math.min(resScale, 1.35); } }
 function tick(dt) {
   if (modal !== 'pause') { time += dt; for (const p of parts) { p.t += dt; p.v[1] -= p.g * dt; p.p = V.mad(p.p, p.v, dt); } parts = parts.filter(p => p.t < p.life && p.p[1] > -.1); for (const r of rings) r[2] += dt; rings = rings.filter(r => r[2] < 2.4); }
-  if (!modal) step(dt); else if (modal === 'title' && !G.spot) stock(); overlay();
+  if (!modal) step(dt); else if (modal === 'title' && !G.spot) stock(); if (modal !== 'pause') updatePose(dt); overlay();
 }
 let last = performance.now(), avg = .016, checkT = 3, before = 0, settled = false;
 function frame(now) {
   const real = (now - last) / 1000, dt = Math.min(.05, real); last = now; if (dt > 0) { tick(dt); draw(dt); } if (real < .2) avg = lerp(avg, real, .05);
-  if (!settled && (checkT -= real) < 0) { checkT = 2; if (before && avg > before * .92) { resScale /= .8; settled = true; } else if (avg > .023 && resScale > (lowPower ? .55 : .75)) { before = avg; resScale *= .8; } else if (avg > .03 && !before && postOK && !lowPower) { postOK = false; settled = true; } else before = 0; }
+  if (!settled && (checkT -= real) < 0) { checkT = 2; if (avg > .021 && lowPower && reflect) { reflect = false; before = 0; } else if (before && avg > before * .92) { resScale /= .8; settled = true; } else if (avg > .023 && resScale > (lowPower ? .55 : .75)) { before = avg; resScale *= .8; } else if (avg > .03 && !before && postOK && !lowPower) { postOK = false; settled = true; } else before = 0; }
   requestAnimationFrame(frame);
 }
 if (touchy && !matchMedia('(any-pointer: fine)').matches) goLight();
