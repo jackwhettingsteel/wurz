@@ -22,7 +22,9 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}button:disa
 #miss{position:fixed;left:0;top:0;padding:3px 10px;border-radius:8px;background:#f0a51e;color:var(--ink);font-weight:700;font-size:15px;pointer-events:none;width:max-content}
 #bSnd{padding:8px 12px;line-height:0}#bSnd.mute .w{display:none}#bSnd.mute{opacity:.6}#bShop.new:not(:disabled){background:var(--sun)!important;color:var(--ink)!important}
 #dock{position:fixed;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;align-items:stretch;pointer-events:none}
-#bWalk{pointer-events:auto;background:rgba(24,34,30,.86);max-width:130px;line-height:1.15;border-radius:16px}
+#side{display:flex;flex-direction:column;gap:6px;flex:none}#side button{pointer-events:auto;background:rgba(24,34,30,.86);line-height:1.15;border-radius:14px;padding:8px 14px;font-size:15px}
+#banner{position:fixed;left:0;right:0;top:27%;text-align:center;pointer-events:none;color:#fff;text-shadow:0 3px 0 var(--ink),0 0 16px rgba(0,0,0,.55);padding:0 16px}#banner b{display:block;font:800 clamp(40px,9vw,76px)/1.02 "Avenir Next Condensed","Arial Narrow",Impact,sans-serif;color:var(--sun)}#banner span{font-weight:700;font-size:20px}
+#stars{font-size:44px;line-height:1;margin-top:6px;letter-spacing:4px;color:#c98a00}#stars i{font-style:normal;color:#1d2a2640}
 #act{position:relative;overflow:hidden;width:min(320px,100%);min-height:72px;padding:10px 16px;border-radius:18px;background:var(--paper);display:flex;flex-direction:column;justify-content:center;text-align:center;box-shadow:0 4px 0 rgba(24,34,30,.75)}
 #act.down{transform:translateY(3px);box-shadow:none}#act b,#act small{position:relative}#act b{font-size:24px;line-height:1.1}#act small{font-size:14px;font-weight:600}#act.red{background:var(--red);color:#fff}
 #aFill{position:absolute;inset:0;background:var(--sun);transform:scaleX(0);transform-origin:0 0}#act.red #aFill{opacity:0}
@@ -44,29 +46,29 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}button:disa
 #items{display:grid;gap:10px;margin-bottom:16px}#items div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid #1d2a2655;padding-top:10px}#items b{display:block}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;padding:0;margin:0 0 18px;list-style:none;font-weight:700}#list li{display:flex;align-items:center;gap:10px}#list svg{width:54px;flex:none}#list .no{font-weight:500}
 @media(max-width:640px){#goal{order:9}}
-@media(orientation:portrait){#title{place-items:end center;padding-right:max(16px,env(safe-area-inset-right))}#title>div{width:min(520px,100%);padding:18px}#title h1{font-size:40px}#gull{top:26%}}
+@media(orientation:portrait){#title{place-items:end center;padding-right:max(16px,env(safe-area-inset-right))}#title>div{width:min(520px,100%);padding:18px}#title h1{font-size:40px}#gull{top:26%}#banner{top:max(27%,180px)}}
 @media(max-width:480px){.over .go.back,#bAgain{align-self:stretch}}
 @media(max-width:420px) and (max-height:700px){.over{padding:10px}.over>div{padding:14px}.over h2{font-size:28px}.over p{margin:2px 0 8px}#items{gap:7px;margin-bottom:10px;font-size:15px;line-height:1.3}#items div{padding-top:7px;gap:8px}#items button{padding:6px 10px;font-size:15px}#list{grid-template-columns:1fr;gap:4px;margin-bottom:10px;font-size:15px;line-height:1.25}#list svg{width:40px}#list small{font-size:13px}}
 @media(max-width:420px){#hud button,#hud p{font-size:15px;padding-left:11px;padding-right:11px}#hud{gap:6px}}
-@media(max-height:460px){#title>div,.over>div{padding:14px 18px}#title h1{font-size:34px}.over p{margin:4px 0 8px}.over h2{font-size:28px}#dock{justify-content:space-between}#act{width:250px;margin-left:auto;min-height:78px}#cName{font-size:26px}#card{left:auto;right:max(20px,env(safe-area-inset-right));transform:none;bottom:36%}#gull{top:70px}#say{font-size:16px;max-width:36vw}#card{max-width:50vw;padding:10px 18px}#cNew{font-size:17px}#meter{top:max(8px,env(safe-area-inset-top));width:min(330px,38vw);padding:6px 14px 10px}.rail{margin:9px 34px 8px 0}.over>div{width:min(720px,100%)}#title>div{width:min(390px,46vw)}#items{grid-template-columns:1fr 1fr;gap:4px 22px;margin-bottom:8px;font-size:15px;line-height:1.3}#items div{padding-top:6px}#list{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:14px;margin-bottom:10px}#list svg{width:36px}#list small{font-size:13px}}
+@media(max-height:460px){#title>div,.over>div{padding:14px 18px}#title h1{font-size:30px}#title p{font-size:15px;line-height:1.3}#title p:last-child{margin-top:8px;font-size:14px}.over p{margin:4px 0 8px}.over h2{font-size:28px}#dock{justify-content:space-between}#act{width:250px;margin-left:auto;min-height:78px}#cName{font-size:26px}#card{left:auto;right:max(20px,env(safe-area-inset-right));transform:none;bottom:36%}#gull{top:70px}#say{font-size:16px;max-width:36vw}#card{max-width:50vw;padding:10px 18px}#cNew{font-size:17px}#meter{top:max(8px,env(safe-area-inset-top));width:min(330px,38vw);padding:6px 14px 10px}.rail{margin:9px 34px 8px 0}.over>div{width:min(720px,100%)}#title>div{width:min(390px,46vw)}#items{grid-template-columns:1fr 1fr;gap:4px 22px;margin-bottom:8px;font-size:15px;line-height:1.3}#items div{padding-top:6px}#list{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:14px;margin-bottom:10px}#list svg{width:36px}#list small{font-size:13px}}
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="Wurz's river. Arrow keys aim, hold Space to cast."></canvas>
 <div class="over" id="nogl" hidden><div><h2>This browser can't draw the river</h2><p>Try an up-to-date Chrome, Safari or Edge.</p></div></div>
-<div id="hud" hidden><p id="coins"></p><button id="goal" title="Swap for a different goal" hidden><small id="goalA"></small><b id="goalB"></b></button><i></i><button id="bShop">Shop</button><button id="bInk">Tattoos</button><button id="bSnd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor"/><path class="w" d="M15.5 8.5q3 3.5 0 7M18.5 5.5q6 6.5 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<div id="hud" hidden><p id="coins"></p><button id="goal" title="About this round" hidden><small id="goalA"></small><b id="goalB"></b></button><i></i><button id="bShop">Shop</button><button id="bInk">Tattoos</button><button id="bSnd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor"/><path class="w" d="M15.5 8.5q3 3.5 0 7M18.5 5.5q6 6.5 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
 <div id="meter" hidden><div id="track"><b id="mDist"></b><div class="rail"><span id="mDone"></span><svg id="mFish" viewBox="0 0 60 28" aria-hidden="true"><path d="M4 14Q22 -4 44 12L56 3Q51 14 56 25L44 16Q22 32 4 14Z" fill="#fff" stroke="#1d2a26" stroke-width="3"/></svg></div></div><b id="mName"></b><div class="bar"><span id="mBar"></span></div></div>
 <button id="spot0" class="spot" hidden><b id="spotN0"></b><small id="spotT0"></small></button><button id="spot1" class="spot" hidden><b id="spotN1"></b><small id="spotT1"></small></button><button id="spot2" class="spot" hidden><b id="spotN2"></b><small id="spotT2"></small></button>
 <div id="stick" hidden><span id="knob"></span></div>
-<div id="dock"><button id="bWalk" hidden>Walk to a new spot</button><div id="act" hidden><span id="aFill"></span><b id="aMain"></b><small id="aSub"></small></div></div>
-<p id="miss" hidden></p><p id="bite" hidden>Tap now!</p><p id="say" hidden></p>
+<div id="dock"><div id="side" hidden><button id="bBeer">Have a beer</button><button id="bWalk">Change spot</button></div><div id="act" hidden><span id="aFill"></span><b id="aMain"></b><small id="aSub"></small></div></div>
+<p id="miss" hidden></p><p id="bite" hidden>Tap now!</p><p id="banner" hidden><b id="banA"></b><span id="banB"></span></p><p id="say" hidden></p>
 <div id="card" hidden><p id="cName"></p><p id="cInfo"></p><p id="cNew">New tattoo!</p></div>
 <button id="gull" hidden>Shoo the gull!</button>
-<div class="over" id="title"><div><h1>Wurz goes fishing</h1><p>Three fishing spots, eight fish to catch, and he can't swim. Every new fish gets inked on his arm.</p><div class="row"><button class="go" id="bGo">Let me catch something</button><button id="bChill">Relaxed, no falling in</button></div><p>Drag the target, then hold the button and let go when the ring reaches it.</p></div></div>
+<div class="over" id="title"><div><h1>Wurz goes fishing</h1><p>Five rounds, one hungry shark, and he can't swim. Catch enough before your casts run out, then land Big Keith.</p><div class="row"><button class="go" id="bGo">Let me catch something</button><button id="bChill">Relaxed, no falling in</button></div><p>Drag the target, then hold the button and let go when the ring reaches it.</p></div></div>
 <div class="over" id="shop" hidden><div><h2>Tackle shop</h2><p id="purse"></p><div id="items"></div><button class="go back">Back to the river</button></div></div>
 <div class="over" id="ink" hidden><div><h2>Wurz's tattoos</h2><p>Catch a species once and it's on his arm for life.</p><ul id="list"></ul><button class="go back">Back to the river</button></div></div>
-<div class="over" id="pause" hidden><div><h2>Paused</h2><p>The fish will wait.</p><button class="go back">Keep fishing</button></div></div>
-<div class="over" id="end" hidden><div><h2 id="endT"></h2><p id="endP"></p><button class="go" id="bAgain"></button></div></div>
+<div class="over" id="pause" hidden><div><h2 id="rdT"></h2><p id="rdP"></p><p id="rdB"></p><div class="row"><button class="go back">Keep fishing</button><button id="bRedo">Restart round</button></div></div></div>
+<div class="over" id="end" hidden><div><h2 id="endT"></h2><p id="stars" aria-hidden="true"></p><p id="endP"></p><button class="go" id="bAgain"></button></div></div>
 <script>
 // Small WebGL2 renderer: maths, geometry helpers, shaders, shadows. No dependencies.
 'use strict';
@@ -458,7 +460,7 @@ function finish(f, tx, ty) {
   pBloom ||= program(FULL, `in vec2 q;out vec4 o;uniform sampler2D im;uniform vec2 dr;uniform float first;void main(){vec2 u=q*.5+.5;vec3 c=vec3(0.);
    if(first>.5){for(int x=0;x<2;x++)for(int y=0;y<2;y++){vec3 t=min(texture(im,u+(vec2(x,y)-.5)*dr).rgb,vec3(12.));float l=max(t.r,max(t.g,t.b));c+=t*max(l-1.15,0.)/max(l,.001)*.25;}}
    else{const float w[5]=float[](.227,.1945,.1216,.054,.0162);c=texture(im,u).rgb*w[0];for(int i=1;i<5;i++)c+=(texture(im,u+dr*float(i)).rgb+texture(im,u-dr*float(i)).rgb)*w[i];}o=vec4(c,1.);}`);
-  pFin ||= program(FULL, `in vec2 q;out vec4 o;uniform sampler2D im,ao,bl;void main(){vec2 u=q*.5+.5;vec4 c=texture(im,u);
+  pFin ||= program(FULL, `in vec2 q;out vec4 o;uniform sampler2D im,ao,bl;uniform float dv;void main(){vec2 u=q*.5+.5;vec4 c=texture(im,u);if(dv>0.)c.rgb=mix(c.rgb,texture(im,u+vec2(dv,dv*.35)).rgb,.42);
    ivec2 as=textureSize(ao,0),ab=ivec2(u*vec2(as)-1.5);float a=0.;for(int x=0;x<4;x++)for(int y=0;y<4;y++)a+=texelFetch(ao,clamp(ab+ivec2(x,y),ivec2(0),as-1),0).r;a=mix(1.,a*.0625,clamp(c.a,0.,1.));
    vec3 k=c.rgb*mix(vec3(1.),vec3(a*.92+.08,a*.95+.05,a),1.)+texture(bl,u).rgb*.55;k=tone(k);k*=1.-.20*pow(dot(q,q)*.5,1.6);k+=(h2(gl_FragCoord.xy*.013)-.5)/255.;o=vec4(k,1.);}`);
   const bind = (n, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); }, tri = (d, w, h) => { gl.bindFramebuffer(gl.FRAMEBUFFER, d); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); };
@@ -466,7 +468,7 @@ function finish(f, tx, ty) {
   bind(2, RT.col.t); bind(3, RT.dep); gl.useProgram(pAO.p); gl.uniform1i(pAO.u.dp, 3); gl.uniform2f(pAO.u.tn, tx, ty); gl.uniform2f(pAO.u.px, 1 / RT.W, 1 / RT.H); tri(RT.ao.f, RT.ao.w, RT.ao.h);
   const b = pBloom.u, w = RT.b1.w, h = RT.b1.h; gl.useProgram(pBloom.p); gl.uniform1i(b.im, 2); gl.uniform1f(b.first, 1); gl.uniform2f(b.dr, 2 / RT.W, 2 / RT.H); tri(RT.b1.f, w, h); gl.uniform1f(b.first, 0); gl.uniform1i(b.im, 4);
   for (const s of [1, 2.2]) { bind(4, RT.b1.t); gl.uniform2f(b.dr, s / w, 0); tri(RT.b2.f, w, h); bind(4, RT.b2.t); gl.uniform2f(b.dr, 0, s / h); tri(RT.b1.f, w, h); }
-  bind(4, RT.b1.t); bind(5, RT.ao.t); gl.useProgram(pFin.p); gl.uniform1i(pFin.u.im, 2); gl.uniform1i(pFin.u.bl, 4); gl.uniform1i(pFin.u.ao, 5); tri(null, RT.W, RT.H);
+  bind(4, RT.b1.t); bind(5, RT.ao.t); gl.useProgram(pFin.p); gl.uniform1i(pFin.u.im, 2); gl.uniform1i(pFin.u.bl, 4); gl.uniform1i(pFin.u.ao, 5); gl.uniform1f(pFin.u.dv, f.drunk > .8 ? (f.drunk - .7) * .009 * (1 + .5 * Math.sin(f.time * 1.1)) : 0); tri(null, RT.W, RT.H);
   for (const n of [2, 3, 4, 5]) bind(n, null); gl.activeTexture(gl.TEXTURE0); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
 }
 
@@ -672,7 +674,9 @@ const SPOTS = [
 const pathZ = x => zNear(x) + 2.7, onJetty = (x, z) => Math.abs(x) < .72 && z > -2.9 && z < 3.7;
 const onPad = (x, z) => SPOTS.find((s, k) => k && Math.abs(x - s.x) < .8 && z > s.z - .1 && z < zNear(x) + 1.1);
 const canWalk = (x, z) => onJetty(x, z) || !!onPad(x, z) || Math.abs(x) < 24 && z > zNear(x) + .55 && z < zNear(x) + 6;
-const floorY = (x, z) => onJetty(x, z) && z < 3.45 ? DECK : onPad(x, z) && z < zNear(x) + .75 ? onPad(x, z).y : Math.max(.03, groundY(x, z));
+const SLABS = [[0, .55, 1.5, 1.75, 0, 3], [2.3, .2, 1, .8, -.22, 9], [-2.2, .5, .8, .9, -.3, 14]]; // the flat stones at Deep Rocks: offset, size, height, shape
+const slabY = (x, z) => { let y = -9; for (const [ox, oz, sx, sz, h, seed] of SLABS) { const a = (x - SPOTS[2].x - ox) / sx, b = (z - SPOTS[2].z - oz) / sz, l = Math.hypot(a, b) || .001; if (l < 1.02 + (noise(a / l * 1.6 + seed, seed * 2, b / l * 1.6) - .5) * .44) y = Math.max(y, SPOTS[2].y + h); } return y; };
+const floorY = (x, z) => onJetty(x, z) && z < 3.45 ? DECK : Math.abs(x - SPOTS[2].x) < 4 && slabY(x, z) > -1 ? Math.max(slabY(x, z), groundY(x, z)) : onPad(x, z) && z < zNear(x) + .75 ? onPad(x, z).y : Math.max(-.5, groundY(x, z));
 const slopeN = (x, z) => V.norm([groundY(x - .5, z) - groundY(x + .5, z), 1, groundY(x, z - .5) - groundY(x, z + .5)]);
 function groundCol(x, z) {
   const u = -Math.min(zNear(x) - z, z - zFar(x)), wob = (noise(x * .6, z * .6) - .5);
@@ -687,21 +691,23 @@ const terrain = (() => {
   return new Mesh(v, i).instances([...I(), 1, 1, 1, 1], gl.STATIC_DRAW);
 })();
 const water = (() => { const v = []; for (const [x, z] of [[-HX, -38], [HX, -38], [-HX, 3], [HX, 3]]) v.push(x, 0, z, 0, 1, 0, 1, 1, 1, 0, 0); return new Mesh(v, [0, 2, 1, 1, 2, 3]).instances([...I(), 1, 1, 1, 1]); })();
-const statics = [];
+const statics = [], SNAGS = [[18.0, 1.85, .55], [20.3, 1.25, .2], [15.8, 1.05, .5]].map(([x, r, z]) => ({ x, z: SPOTS[2].z + z, r })); // things in the way of a swimmer
+for (const s of SPOTS) SNAGS.push({ x: s.x + 2.3, z: zNear(s.x) + 1.7, r: .4 });
 (() => {
   const r = rng(42), pair = (f, s) => [f(s), f(s, true)], pines = [1, 2, 3].map(s => pair(pineMesh, s)), oaks = [1, 2].map(s => pair(oakMesh, s)), rocks = [1, 2, 3].map(s => pair(rockMesh, s)), out = new Map(), used = [];
   const put = (m, mat, t, tree) => { if (!out.has(m)) out.set(m, []); const k = Math.hypot(mat[0], mat[1], mat[2]); out.get(m).push({ d: [...mat, ...t], p: [mat[12], mat[13] + (tree ? 3.6 * k : 0), mat[14]], r: (tree ? 4.8 : 1.6) * k }); };
   let made = 0;
   for (let k = 0; k < 5000 && made < 230; k++) {
     const x = (r() - .5) * 150, farSide = r() < .72, u = 1.6 + r() * r() * 48, z = farSide ? zFar(x) - u : zNear(x) + u + 2;
+    if (farSide && u < 7.5 && Math.abs(x) < 62) continue; // a clear lane for the T-Rex
     if (!farSide && (Math.hypot(x, z - 3) < 12.5 || Math.abs(x) < 31 && z < zNear(x) + 12) || z > 55) continue; if (used.some(q => Math.hypot(q[0] - x, q[1] - z) < 3.1)) continue;
     used.push([x, z]); made++; const s = .85 + r() * .75, g = .85 + r() * .3; put(r() < .6 ? pines[r() * 3 | 0] : oaks[r() * 2 | 0], mm(T(x, groundY(x, z) - .1, z), RY(r() * 6), S(s)), [g, g, g, 1], true);
   }
-  for (let k = 0; k < 90; k++) { const x = (r() - .5) * 90, fs = r() < .5, off = (r() - .35) * 3, z = fs ? zFar(x) - off : zNear(x) + off, s = .2 + r() * r() * .9; if (!fs && (off > .2 && Math.abs(x) < 26 || SPOTS.some(q => Math.abs(x - q.x) < 3.4))) continue; put(rocks[k % 3], mm(T(x, groundY(x, z) + s * .12, z), RY(r() * 6), S(s, s * .8, s)), [1, 1, 1, 1]); }
+  for (let k = 0; k < 90; k++) { const x = (r() - .5) * 90, fs = r() < .5, off = (r() - .35) * 3, z = fs ? zFar(x) - off : zNear(x) + off, s = .2 + r() * r() * .9; if (!fs && (off > .2 && Math.abs(x) < 26 || SPOTS.some(q => Math.abs(x - q.x) < 3.4))) continue; if (!fs) SNAGS.push({ x, z, r: s * 1.15 }); put(rocks[k % 3], mm(T(x, groundY(x, z) + s * .12, z), RY(r() * 6), S(s, s * .8, s)), [1, 1, 1, 1]); }
   // reeds along both banks
   const rb = new Build(1); for (let k = 0; k < 13; k++) { const a = r() * 6.3, d = r() * .4, h = .7 + r() * .8, x = Math.cos(a) * d, z = Math.sin(a) * d; rb.rod([x, -.4, z], [x + (r() - .5) * .25, h, z + (r() - .5) * .25], .013, .004, vary(rgb(0x6d8240), .8 + r() * .5), 4, -.25); if (k % 4 === 0) rb.rod([x, h * .8, z], [x, h * .8 + .17, z], .026, .024, rgb(0x5b3a20), 6, -.15); }
   const reed = [rb.mesh()]; reed.push(reed[0].share());
-  for (let k = 0; k < 120; k++) { const x = (r() - .5) * 110, fs = r() < .6, z = fs ? zFar(x) + r() * .9 : zNear(x) - r() * .9; if (!fs && SPOTS.some(q => x > q.x - 2.2 && x < q.x + 3.6)) continue; put(reed, mm(T(x, 0, z), RY(r() * 6), S(.8 + r() * .5)), [1, 1, 1, 1]); }
+  for (let k = 0; k < 120; k++) { const x = (r() - .5) * 110, fs = r() < .6, z = fs ? zFar(x) + r() * .9 : zNear(x) - r() * .9; if (!fs && SPOTS.some(q => x > q.x - 2.2 && x < q.x + 3.6)) continue; if (!fs) SNAGS.push({ x, z, r: .45 }); put(reed, mm(T(x, 0, z), RY(r() * 6), S(.8 + r() * .5)), [1, 1, 1, 1]); }
   const pb = new Build(1); pb.add(lathe([[.001, .012], [.2, .012], [.22, .02], [.2, .004], [.001, .004]], 14), I(), rgb(0x4f7a38)); const pad = [pb.mesh()]; pad.push(pad[0].share());
   for (let k = 0; k < 84; k++) { const c = [[-7, -2.6], [9, -1.9], [-19.5, -4], [-10.8, -4.4], [-12, -29], [14, -30]][k % 6], x = c[0] + (r() - .5) * 5, z = c[1] + (r() - .5) * 1.8; put(pad, mm(T(x, .004, z), RY(r() * 6), S(.6 + r() * .9)), [1, 1, 1, 1]); }
   for (const [m, a] of out) statics.push(new Scatter(...m, a));
@@ -735,7 +741,7 @@ const padsMesh = (() => { // Lily Bay's little stage, Deep Rocks' slab, and a si
   for (let i = 0; i < 9; i++) b.add(rbox(1.9, .07, .225, .02), T(l.x + (r() - .5) * .06, .365, l.z - .4 + i * .24), vary(CUT, .5 + r() * .3));
   for (const x of [-.8, .8]) for (const z of [-.35, 1.35]) b.rod([l.x + x, -1.8, l.z + z], [l.x + x, .33, l.z + z], .08, .075, vary(WOOD, .7));
   const slab = (x, z, sx, sz, top, seed) => { const g = blob(4, .22, 1.6, seed, sx, .9, sz); g.p = g.p.map(q => [q[0], q[1] > 0 ? q[1] * .06 : q[1], q[2]]); b.as(2).add(normals(g), T(x, top - .04, z), q => vary(STONE, .75 + .35 * noise(q[0] * 3, q[1] * 3, q[2] * 3))); };
-  slab(k.x, k.z + .55, 1.5, 1.75, k.y, 3); slab(k.x + 2.3, k.z + .2, 1, .8, .28, 9); slab(k.x - 2.2, k.z + .5, .8, .9, .2, 14);
+  for (const [ox, oz, sx, sz, h, seed] of SLABS) slab(k.x + ox, k.z + oz, sx, sz, k.y + h, seed);
   for (const s of SPOTS) { const x = s.x + 2.3, z = zNear(s.x) + 1.7, y = groundY(x, z); b.as(3).rod([x, y - .3, z], [x, y + 1.25, z], .05, .045, WOOD_D).add(rbox(.72, .34, .05, .02), T(x, y + 1.12, z + .05), CREAM); tattooFlat(b, [x, y + 1.12, z + .079], .5, RED); }
   return b.mesh();
 })();
@@ -836,7 +842,7 @@ const FISH = [
   { id: 'eel', n: 'Slippery eel', len: 1.3, kg: [1, 3.5], v: 28, s: 3, d: [.45, .95], w: 3.4, a: 0x59683a, b: 0x2b361e, fat: .45 },
   { id: 'pike', n: 'Pike', len: 1.4, kg: [4, 14], v: 42, s: 4, d: [.5, 1], w: 2.6, a: 0x6c9150, b: 0x2f4d29, fat: .72, spots: 1 },
   { id: 'gold', n: 'Golden carp', len: 1.05, kg: [5, 12], v: 85, s: 4, d: [.6, 1], w: .9, a: 0xffb71e, b: 0xe8620a, fat: 1.25 },
-  { id: 'keith', n: 'Big Keith', len: 2.9, kg: [70, 110], v: 400, s: 6, d: [.7, .95], w: 0, a: 0x4f4a60, b: 0x211d30, fat: .95, whisk: 1 }];
+  { id: 'keith', n: 'Big Keith', len: 2.9, kg: [70, 110], v: 400, s: 6, d: [.35, .75], w: 0, a: 0x4f4a60, b: 0x211d30, fat: .95, whisk: 1 }];
 const JUNK = [{ id: 'boot', n: 'Old boot', len: .5, kg: [.5, 1], v: 1, s: 0, junk: 1 }, { id: 'trolley', n: 'Shopping trolley', len: .8, kg: [12, 15], v: 12, s: 1, junk: 1 }];
 const EN = 15, eelR = u => .034 * Math.min(1, .62 + u * 3) * (1 - smooth(.45, 1.02, u) * .9);
 for (const f of FISH) {
@@ -886,11 +892,13 @@ function updatePose(dt) {
   else if (st === 'bite') { el = .4; C = .07; L = -.08; w = 14; }
   else if (st === 'recall') { el = 1.15; L = .1; w = 14; }
   else if (st === 'reel') { L = .07 + .2 * k + (hold ? .05 : 0) - (surge ? .13 : 0); B = .05 + .07 * k; C = .06 + .07 * k; el = .84 + (hold ? .28 : 0) - (surge ? .26 : 0); tw = -.06 + (surge ? Math.sin(time * 9) * .07 : 0); w = surge ? 13 : 8; z = .6; }
+  if (drunk > .3 && !sw) { L += Math.sin(time * 1.1) * .035 * drunk; tw += Math.sin(time * .8) * .05 * drunk; }
+  if (st === 'drink') { nod = .42 * smooth(.45, .8, tt) * smooth(2.4, 2, tt) + .001; L = -.1; }
   if (react?.k === 'gutted') { L = -.24; C = .07; nod = -.45; }
   spring(PO.lean, L, w, z, dt); spring(PO.twist, tw, w, z, dt); spring(PO.crouch, C, w, z, dt); spring(PO.back, B, w, z, dt); spring(PO.el, el, st === 'cast' ? w : Math.max(w, 11), z, dt);
   // his head follows the thing he cares about
   const at = bob && !sw ? [bob.x, bob.z] : st === 'idle' || st === 'charge' ? (q => [q[0], q[2]])(polar(aim, aimR)) : null;
-  if (at && !nod) { look = clamp(wrap(toYaw(...at) - yaw) - PO.twist.x, -.8, .8); nod = -clamp(Math.atan2(1.5 + WP[1], distTo(...at)) * .75, 0, .5) - PO.lean.x * .7; if (st === 'idle' && tt > 5 && Math.sin(time * .37) > .72) { look = Math.sin(time * .9) * .7; nod = 0; } }
+  if (rex?.roar > 0 && ['idle', 'wait'].includes(st)) { look = clamp(wrap(toYaw(rex.x, zFar(rex.x)) - yaw), -.9, .9); nod = .08; } else if (at && !nod) { look = clamp(wrap(toYaw(...at) - yaw) - PO.twist.x, -.8, .8); nod = -clamp(Math.atan2(1.5 + WP[1], distTo(...at)) * .75, 0, .5) - PO.lean.x * .7; if (st === 'idle' && tt > 5 && Math.sin(time * .37) > .72) { look = Math.sin(time * .9) * .7; nod = 0; } }
   spring(PO.look, look, 7, .9, dt); spring(PO.nod, nod, 7, .9, dt);
   // feet stay where they are until he has turned far enough to need a step
   const F0 = PO.step; if (st === 'walk' || PO.was === 'walk' || PO.was === '') { F0.from = F0.to = yaw; F0.t = 1; } else if (F0.t < 1) F0.t = Math.min(1, F0.t + dt / .42); else { const e = Math.abs(wrap(yaw - F0.to)); if (e > .26 || e > .05 && Math.abs(aim - yaw) < .01) { F0.from = F0.to; F0.to = yaw; F0.t = 0; } }
@@ -912,7 +920,7 @@ function leg(b, M, H, s, f) { // f: { p: ankle in M, yaw, pitch }
   b.add(thighMesh, limb(hip, kn, fw)); b.add(shinMesh, limb(kn, an, fw)); const R = mm(M, RY(f.yaw || 0), RX(f.pitch || 0)); R[12] = an[0]; R[13] = an[1]; R[14] = an[2]; b.add(shoeMesh, R);
 }
 function body(b, M, A, mood, feet, look = 0, nod = 0) {
-  const H = mm(A, T(0, .92, 0)), br = Math.sin(time * 1.7) * .009; b.add(bodyMesh, mm(H, S(1 + br * .35, 1 + br * .25, 1 + br))); b.add(heads[mood], mm(H, T(0, .565, 0), RY(look), RX(nod)));
+  const H = mm(A, T(0, .92, 0)), br = Math.sin(time * 1.7) * .009; b.add(bodyMesh, mm(H, S(1 + br * .35, 1 + br * .25, 1 + br))); b.add(heads[mood], mm(H, T(0, .5, 0), RY(look), RX(nod), T(0, .065, 0)));
   leg(b, M, H, -1, feet[0]); leg(b, M, H, 1, feet[1]);
 }
 const STAND = [{ p: [-.13, .08, -.05], yaw: .22 }, { p: [.14, .08, .07], yaw: -.26 }];
@@ -923,7 +931,7 @@ function planted(y) { // where each foot is while he stands, stepping round one 
 const cycle = v => .75 + .42 * v; // metres for two steps
 function gait(b) {
   const v = walk.sp, m = smooth(.05, .9, v), r = clamp((v - 1.4) / 3.4, 0, 1), cyc = cycle(v), stance = Math.min(.62 - .2 * r, .74 / cyc), len = cyc * stance, c = Math.cos(walk.ph * TAU), up = Math.cos(walk.ph * TAU * 2);
-  const M = mm(T(walk.x, walk.y, walk.z), RY(walk.h), RZ(clamp(walk.turn * v * .012, -.14, .14))), A = mm(M, T(Math.sin(walk.ph * TAU) * .018 * m, .92 - .016 - (.028 + .035 * r) * m - up * (.012 + .022 * r) * m, 0), RY(c * .15 * m), RX(-(.045 + .15 * r) * m - walk.acc * .02), RZ(Math.sin(walk.ph * TAU) * .03 * m), T(0, -.92, 0));
+  const M = mm(T(walk.x, walk.y, walk.z), RY(walk.h), RZ(clamp(walk.turn * v * .012, -.14, .14) + Math.sin(time * 2.3) * .035 * drunk)), A = mm(M, T(Math.sin(walk.ph * TAU) * .018 * m, .92 - .016 - (.028 + .035 * r) * m - up * (.012 + .022 * r) * m, 0), RY(c * .15 * m), RX(-(.045 + .15 * r) * m - walk.acc * .02), RZ(Math.sin(walk.ph * TAU) * .03 * m), T(0, -.92, 0));
   const feet = [-1, 1].map(s => { const u = (walk.ph + (s > 0 ? .5 : 0)) % 1; let z, y, pitch; if (u < stance) { const k = u / stance, h = smooth(.62, 1, k); z = lerp(-len / 2, len / 2, k); y = h * .06; pitch = -.55 * h + (1 - smooth(0, .18, k)) * .22; } else { const q = (u - stance) / (1 - stance); z = lerp(len / 2, -len / 2, smooth(0, 1, q)); y = .06 * (1 - q) + Math.sin(Math.PI * Math.pow(q, .75)) * (.09 + .2 * r); pitch = lerp(-.55 - r * .6, .22, smooth(.1, .9, q)); }
     const p = [s * lerp(.13, .085, m), .08 + y * m, z * m + (1 - m) * (s < 0 ? -.05 : .06)], g = xf(M, p); p[1] += clamp(floorY(g[0], g[2]) - walk.y, -.16, .16); return { p, yaw: s * -.12, pitch: pitch * m }; });
   body(b, M, A, 'smile', feet, -c * .13 * m, .05 * r); reach(b, A, SHL, [-.29, lerp(.87, 1.04, r) + Math.abs(c) * .05 * m, lerp(-.02, -.14, r) + c * (.2 + .07 * r) * m], plainArm, [-.45, -.1, 1], 0);
@@ -938,11 +946,12 @@ const SHL = [-.212, 1.348, .008], SHR = [.212, 1.348, .008];
 function drawWurz(b) {
   if (sw) {
     const fly = st === 'fall', t = Math.min(tt, .8), p = t / .8, sink = st === 'sink', v0 = (-1.4 - WP[1] + 4.9 * .64) / .8;
-    const pos = fly ? [lerp(WP[0], sw.x, p), WP[1] + v0 * t - 4.9 * t * t, lerp(WP[2], sw.z, p)] : [sw.x, -1.42 - sw.s + Math.sin(time * 2.2) * .04, sw.z];
-    const M = mm(T(...pos), RY(fly ? yaw : Math.sin(time * .9) * .3), ...(fly ? [T(0, 1, 0), RX(-p * p * 6.1), T(0, -1, 0)] : [T(0, 1.4, 0), RZ(Math.sin(time * 3) * .09), RX(Math.sin(time * 1.7) * .08), T(0, -1.4, 0)])), w = sink ? time * 1.6 : time * 11, k = sink ? .1 : .19, q = sink ? time * 1.4 : time * 8;
+    const pos = fly ? [lerp(WP[0], sw.x, p), WP[1] + v0 * t - 4.9 * t * t, lerp(WP[2], sw.z, p)] : [sw.x, lerp(-1.42 - sw.s + Math.sin(time * 2.2) * .04, groundY(sw.x, sw.z), sw.up || 0), sw.z], tw = st === 'rescue', calmer = tw ? .3 : 1;
+    const M = mm(T(...pos), RY(fly ? yaw : tw ? sw.h || 0 : Math.sin(time * .9) * .3), ...(fly ? [T(0, 1, 0), RX(-p * p * 6.1), T(0, -1, 0)] : [T(0, 1.4, 0), RZ(Math.sin(time * 3) * .09 * calmer), RX(Math.sin(time * 1.7) * .08 * calmer + (sw.tilt || 0)), T(0, -1.4, 0)])), w = sink ? time * 1.6 : time * 11, k = sink ? .1 : .19 * calmer, q = sink ? time * 1.4 : time * 8;
     body(b, M, M, 'wow', [-1, 1].map(s => ({ p: [s * .15, .2 + Math.cos(q + s * 1.6) * .08, Math.sin(q + s * 1.6) * .32 + .06], yaw: -s * .2, pitch: -.6 })), Math.sin(time * 5) * (sink ? .1 : .25)); reach(b, M, SHL, [-.42, 1.72 + Math.sin(w) * k, -.16 + Math.cos(w) * k * .6], plainArm, [-1, -.6, 0], 0); reach(b, M, SHR, [.42, 1.72 - Math.sin(w) * k, -.16 - Math.cos(w) * k * .6], inkArm, [1, -.6, 0], 0);
     if (G.gear.bands) for (const s of [SHL, SHR]) b.add(bandMesh, mm(M, along(s, [s[0] * 1.9, s[1] + .02, -.08]), T(0, .13, 0)));
-    if (st === 'float' || st === 'rescue') { const q = st === 'rescue' ? [sw.x + .5, sw.z + .55] : [lerp(sw.x + 11, sw.x + .75, sw.duck), sw.z + .1]; b.add(duckMesh, mm(T(q[0], wave(...q) * 1.4 + .01, q[1]), RY(st === 'rescue' ? 2.6 : Math.PI / 2), RZ(Math.sin(time * 4) * .05), RX(Math.sin(time * 8) * .04), S(1.25))); if (Math.random() < .06) ripple(q[0], q[1], .3); }
+    if (tw) { const h = sw.h || 0, d = 1.25, x = sw.x + Math.sin(h) * d, z = sw.z + Math.cos(h) * d, D = mm(T(x, Math.max(wave(x, z) * 1.4 + .01, groundY(x, z)), z), RY(h + Math.PI), RZ(Math.sin(time * 9) * .06), RX(Math.sin(time * 11) * .05), S(1.25)); b.add(duckMesh, D); seg(b, xf(D, [0, .14, .3]), xf(M, [0, 1.46, -.13]), .009, ROPE); }
+    if (st === 'float') { const q = [lerp(sw.x + 11, sw.x + .75, sw.duck), sw.z + .1]; b.add(duckMesh, mm(T(q[0], wave(...q) * 1.4 + .01, q[1]), RY(Math.PI / 2), RZ(Math.sin(time * 4) * .05), RX(Math.sin(time * 8) * .04), S(1.25))); if (Math.random() < .06) ripple(q[0], q[1], .3); }
     return null;
   }
   if (st === 'walk') { gait(b); return null; }
@@ -959,7 +968,7 @@ function drawWurz(b) {
   const r = rod(), hop = react?.k === 'yes' && !calm ? Math.abs(Math.sin(react.t * 8.5)) * .1 * Math.max(0, 1 - react.t) : 0, A = mm(T(0, hop, 0), r.A), feet = planted(yaw).map(f => ({ ...f, p: [f.p[0], f.p[1] + hop, f.p[2]], pitch: f.pitch - hop * 2 }));
   body(b, r.M, A, st === 'bite' || over ? 'wow' : st === 'reel' ? 'grit' : 'smile', feet, PO.look.x, PO.nod.x);
   const g = xf(A, r.g), butt = xf(A, r.b), dir = V.norm(V.sub(g, butt)), reelAt = V.mad(r.g, r.d, .13), winding = st === 'reel' || st === 'recall', c = PO.crank, knob = V.add(reelAt, [-.095, -.055 + Math.sin(c) * .045, Math.cos(c) * .045]);
-  reach(b, A, SHL, winding ? V.add(knob, [-.03, -.03, .06]) : V.add(r.b, [-.02, 0, 0]), plainArm, [-.8, -1, .2], 0); reach(b, A, SHR, r.g, inkArm, [.8, -1, .2], 0);
+  const sip = st === 'drink' ? smooth(.1, .6, tt) * smooth(2.65, 2.2, tt) : 0; if (st === 'drink') { const ax = V.norm([lerp(0, .28, sip), lerp(1, -.42, sip), lerp(0, .72, sip)]), tip = [0, lerp(1.56, 1.632, sip), lerp(-.2, -.08, sip)], h = [0, 1, 2].map(i => lerp([-.33, 1.08, -.3][i], tip[i] - ax[i] * .15, sip)), o = xf(A, h), e = xf(A, V.add(h, ax)); reach(b, A, SHL, V.add(h, [-.03, -.03, .03]), plainArm, [-1, -.7, 0], 0); b.add(beerMesh, along(o, e)); } else reach(b, A, SHL, winding ? V.add(knob, [-.03, -.03, .06]) : V.add(r.b, [-.02, 0, 0]), plainArm, [-.8, -1, .2], 0); reach(b, A, SHR, r.g, inkArm, [.8, -1, .2], 0);
   // cork grip, reel with a turning handle, then the bending blank with its rings
   seg(b, butt, V.mad(g, dir, .17), .0155, rgb(0xb98a57)); seg(b, V.mad(butt, dir, -.03), butt, .02, rgb(0x2b2d30)); const hub = xf(A, V.add(reelAt, [0, -.055, 0])); seg(b, xf(A, V.add(reelAt, [-.035, -.055, 0])), xf(A, V.add(reelAt, [.035, -.055, 0])), .036, STEEL); seg(b, xf(A, reelAt), hub, .007, STEEL); seg(b, xf(A, V.add(reelAt, [-.05, -.055, 0])), xf(A, knob), .005, STEEL); seg(b, xf(A, knob), xf(A, V.add(knob, [-.03, 0, 0])), .01, rgb(0x1c1d20));
   const fl = PO.flex.map(s => s.x), L0 = 2.05; let p = V.mad(g, dir, .16); for (let k = 1; k <= 12; k++) { const u = k / 12, q = V.add(V.mad(g, dir, .16 + L0 * u - V.dot(fl, fl) * .2 * u * u), fl.map(v => v * u * u)); seg(b, p, q, lerp(.0095, .0022, u), k % 3 ? RED : rgb(0x7d1d10)); p = q; } return p;
@@ -969,6 +978,89 @@ function line(b, tip) {
   const f = st === 'reel', fly = st === 'cast' || st === 'recall', y = fly ? bob.y || 0 : PO.bob.x, e = f ? [bob.x, -.02, bob.z] : [bob.x, y + .06, bob.z], sag = f ? Math.max(.01, .22 - tension * .004) : fly ? .3 : PO.sag; let p = tip;
   for (let k = 1; k <= 16; k++) { const u = k / 16, q = tip.map((v, i) => lerp(v, e[i], u)); q[1] = Math.max(.012, q[1] - Math.sin(u * Math.PI) * sag + (f ? Math.sin(time * 60) * .004 * Math.sin(u * Math.PI * 2) : 0)); seg(b, p, q, .003 + u * .005, w); p = q; }
   if (!f) { b.add(bobMesh, mm(T(bob.x, y, bob.z), RZ(Math.cos(bob.x * 1.3 + time * 1.9) * .12 + bob.dip * .25), RX(Math.cos(bob.z * 1.7 - time * 1.4) * .12 + PO.bob.v * .12), S(1.25))); if (!fly) b.add(lureMesh, mm(T(bob.x, -.35 + y, bob.z), RY(time))); }
+}
+</script>
+
+<script>
+// The shark, the T-Rex and the beer: their models and how they behave.
+'use strict';
+// ---------- a clear way back to the bank, so the duck never tows him through anything ----------
+function landing(k) {
+  const s = SPOTS[k], z1 = s.z - 2.9; for (let d = 2.6; d < 11; d += .2) for (const g of [1, -1]) { const x = s.x + g * d, z2 = zNear(x) + 1.7; if (SNAGS.every(n => n.z + n.r < z1 || n.z - n.r > z2 || Math.abs(n.x - x) > n.r + .6)) return x; }
+  return s.x + 5;
+}
+function towPath() { const x = landing(G.spot), a = [sw.x, sw.z], b = [x, Math.min(sw.z, WP[2] - 2.6)], c = [x, zNear(x) - .35], pts = [a]; for (const [p, q] of [[a, b], [b, c]]) { const n = Math.max(2, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) * 4)); for (let i = 1; i <= n; i++) pts.push([lerp(p[0], q[0], i / n), lerp(p[1], q[1], i / n)]); } return pts; }
+function tow(dt) { // towed along on his back, then he finds his feet in the shallows
+  const P = sw.path ||= towPath(), n = P.length - 1; sw.d = Math.min(n, (sw.d || 0) + dt * 4 * lerp(.8, 2.7, smooth(0, 1, tt)) * lerp(1, .45, smooth(n - 5, n, sw.d || 0))); const i = Math.min(n - 1, sw.d | 0), u = sw.d - i, a = P[i], b = P[i + 1], j = Math.min(n, i + 3); sw.x = lerp(a[0], b[0], u); sw.z = lerp(a[1], b[1], u);
+  const h = Math.atan2(P[j][0] - a[0], P[j][1] - a[1]); sw.h = sw.h === undefined ? h : sw.h + wrap(h - sw.h) * Math.min(1, dt * 4); sw.up = smooth(n - 4.5, n - .3, sw.d); sw.tilt = smooth(0, .7, tt) * (1 - sw.up) * 1.36; sw.s = damp(sw.s, 0, 5, dt); if (Math.random() < dt * 7) ripple(sw.x, sw.z, .45); return sw.d >= n;
+}
+
+// ---------- the shark ----------
+const SHARK = { id: 'shark', len: 3.5 };
+SHARK.mesh = (() => {
+  const b = new Build(6), top = rgb(0x46535d), low = rgb(0xd9dedb), dark = rgb(0x3d4750), fin = (p, i, c = top) => { const g = { p, i }; b.add(normals(g), I(), c); };
+  b.add(loft([[-.47, .006, .012, 0], [-.4, .016, .02, 0], [-.25, .038, .05, 0], [-.05, .072, .088, 0], [.12, .084, .098, 0], [.28, .072, .08, .004], [.4, .046, .05, .008], [.47, .022, .022, .01], [.5, .003, .004, .01]], 28, 40, () => 0), RX(-Math.PI / 2), q => mixc(low, vary(top, .85 + .3 * noise(q[0] * 30, q[1] * 30, q[2] * 14)), smooth(-.03, .012, q[1])));
+  const slab = (p, t) => { const n = p.length, L = p.map(q => [q[0] - t, q[1], q[2]]), R1 = p.map(q => [q[0] + t, q[1], q[2]]), i = []; for (let k = 1; k < n - 1; k++) i.push(0, k, k + 1, n, n + k + 1, n + k); fin([...L, ...R1], i); };
+  slab([[0, .07, -.16], [0, .3, .03], [0, .29, .06], [0, .18, .045], [0, .08, .07]], .009); slab([[0, 0, .43], [0, .2, .56], [0, .19, .575], [0, .03, .49], [0, -.11, .54], [0, -.02, .45]], .005); slab([[0, .035, .25], [0, .075, .32], [0, .03, .31]], .003);
+  for (const x of [-1, 1]) { fin([[x * .06, -.03, -.2], [x * .25, -.085, -.03], [x * .235, -.085, -.005], [x * .06, -.04, -.08]], [0, 1, 2, 0, 2, 3]); b.add(blob(2, 0, 1, 1, .0085), T(x * .044, .022, -.385), BLACK); for (let k = 0; k < 4; k++) b.add(rbox(.004, .05, .005, .002), T(x * (.074 + k * .0025), .0, -.265 + k * .017), dark); }
+  b.add(blob(2, 0, 1, 1, .036, .008, .03), T(0, -.034, -.395), rgb(0x4a1d1c)); for (let k = -4; k <= 4; k++) b.as(0).add(lathe([[.006, 0], [.001, -.018]], 5), T(k * .0068, -.03, -.42 + k * k * .0014), WHITE); return b.mesh();
+})();
+let shark = null;
+const newShark = () => ({ x: WP[0] + (Math.random() < .5 ? -12 : 12), z: WP[2] - 15, h: 0, v: 1.2, sw: 0, cool: 3, goal: null, warn: 0, j: 0 });
+function chomp(x, z) { shark.j = .001; shark.cool = 15; shark.goal = null; splash(x, z, 5); hiss(.6, 1200, .8); tone(.35, 90, 45, .5, 'sawtooth'); if (!calm) shake = Math.max(shake, .6); RN.bites++; }
+function sharkStep(dt) {
+  const s = shark; if (!s) return; s.cool -= dt; s.warn -= dt; if (s.j && (s.j += dt) > .8) { s.j = 0; splash(s.x, s.z, 4); hiss(.4, 900, .5); }
+  const prey = s.cool > 0 ? null : st === 'reel' && hooked && !hooked.sp.junk && hooked.sp.id !== 'keith' ? { x: hooked.x, z: hooked.z, r: 8.5, v: 2.5, b: .95 } : st === 'wait' || st === 'nibble' ? { x: bob.x, z: bob.z, r: 4, v: 1.5, b: .8 } : null, near = prey && Math.hypot(prey.x - s.x, prey.z - s.z) < prey.r; let v = 1.25, g = s.goal;
+  if (st === 'float' && sw) { const a = tt * .9; g = [sw.x + Math.cos(a) * 2.7, sw.z - 1.6 + Math.sin(a) * 1.6]; v = 2.4; } else if (st === 'rescue') { g = [s.x, zFar(s.x) + 4]; v = 3.4; }
+  else if (near) { g = [prey.x, prey.z]; v = prey.v; if (s.warn <= 0) { s.warn = 6; talk(st === 'reel' ? 'Shark! Reel it in!' : 'Shark! Get the bait out!', 1.8); [0, .28, .56, .74].forEach((d, i) => tone(.3, i % 2 ? 69 : 62, i % 2 ? 68 : 61, .2, 'sawtooth', d)); } if (Math.hypot(prey.x - s.x, prey.z - s.z) < prey.b) { const f = hooked, was = st; chomp(prey.x, prey.z); if (f) fish = fish.filter(q => q !== f); hooked = null; return lose(was === 'reel' ? 'That shark nicked my fish!' : 'Shark ate my bait!'); } }
+  else if (!g || Math.hypot(g[0] - s.x, g[1] - s.z) < 1.5) g = s.goal = [WP[0] + rnd(-12, 12), WP[2] - rnd(7, 21)];
+  s.v = damp(s.v, v, 2, dt); const e = wrap(Math.atan2(-(g[0] - s.x), -(g[1] - s.z)) - s.h); s.roll = damp(s.roll || 0, clamp(e, -1, 1) * .25, 3, dt); s.h += clamp(e, -1, 1) * dt * (near ? 3.2 : 1.5); s.x -= Math.sin(s.h) * s.v * dt; s.z = clamp(s.z - Math.cos(s.h) * s.v * dt, zFar(s.x) + 3, WP[2] - 4); s.sw += dt * (2.5 + s.v * 2.4); if (Math.random() < dt * s.v * 1.6) ripple(s.x, s.z, .22);
+}
+function drawShark(b) { const s = shark; if (!s) return; const u = s.j / .8, up = s.j ? Math.sin(u * Math.PI) * 1.5 : 0; drawFish(b, SHARK, mm(T(s.x, -.36 + up + Math.sin(time * 1.3) * .03, s.z), RY(s.h), RX(s.j ? .8 - u * 1.7 : 0), RZ(s.roll || 0)), s.sw, .7); }
+
+// ---------- the T-Rex, on the far bank ----------
+const RX_A = rgb(0x97a058), RX_B = rgb(0x565a2a), RX_C = rgb(0xe0cf9a), hide = q => mixc(RX_C, mixc(RX_A, RX_B, smooth(.35, .75, Math.sin(q[2] * 4.6 + noise(q[0] * 2, q[1] * 2, q[2]) * 4) * .5 + .3)), smooth(-.75, -.15, q[1]));
+const REX = (() => {
+  const ax = RX(-Math.PI / 2), mk = f => { const b = new Build(2); f(b); return b.mesh(); }, lump = (a, y) => (noise(Math.cos(a) * 2 + 3, y * 2.2, Math.sin(a) * 2) - .5) * .12;
+  const seg0 = [[.62, .8], [.42, .54], [.27, .35], [.16, .2], [.08, .1], [.015, .02]], tail = [];
+  for (let k = 0; k < 5; k++) tail.push(mk(b => b.add(loft([[-1.02, ...seg0[k + 1], 0], [0, ...seg0[k], 0], [.22, seg0[k][0] * .9, seg0[k][1] * .9, 0]], 20, 8, () => 0), ax, q => hide([q[0], q[1] / (seg0[k][1] || 1) * .8, q[2] + k * 1.1]))));
+  const body = mk(b => { b.add(loft([[-1, .56, .7, 0], [-.4, .74, .92, 0], [.3, .8, 1.02, -.04], [1.1, .8, .98, 0], [1.8, .62, .8, .22], [2.3, .44, .6, .52], [2.75, .36, .48, .9], [3.05, .33, .4, 1.2]], 30, 34, lump), ax, hide); for (let k = 0; k < 13; k++) { const z = 1 - k * .3, y = k < 1 ? .95 : z > -1.1 ? 1 : lerp(1.0, 1.55, (-z - 1.1) / 1.5); b.add(lathe([[.09, 0], [.01, .17]], 6), T(0, y - .04, z), RX_B); }
+    for (const x of [-1, 1]) { b.rod([x * .55, -.32, -1.75], [x * .66, -.72, -1.95], .12, .08, RX_A, 9).rod([x * .66, -.72, -1.95], [x * .56, -.72, -2.35], .07, .05, RX_A, 8); for (const d of [-.05, .05]) b.rod([x * .56 + d, -.72, -2.35], [x * .56 + d, -.84, -2.47], .03, .008, CREAM, 5); } });
+  const head = mk(b => { b.add(loft([[-.35, .28, .34, -.06], [0, .4, .4, .06], [.4, .41, .36, .1], [.8, .29, .26, .06], [1.25, .23, .22, .02], [1.55, .17, .15, -.02], [1.68, .05, .05, -.05]], 26, 26, (a, y) => Math.sin(a) < -.3 ? -.18 : lump(a, y * 2) * .6), ax, q => hide([q[0], q[1] - .1, q[2] * 1.4]));
+    for (const x of [-1, 1]) { b.as(0).add(blob(2, 0, 1, 1, .075), T(x * .335, .24, -.42), rgb(0xf2b21a)).add(blob(1, 0, 1, 1, .036, .05, .036), T(x * .385, .24, -.46), BLACK).as(2).add(blob(2, .1, 2, 3, .1, .07, .2), T(x * .3, .36, -.42), RX_B); b.add(blob(1, 0, 1, 1, .03), T(x * .1, .08, -1.62), BLACK); for (let k = 0; k < 8; k++) b.as(0).add(lathe([[.034, 0], [.004, -.15 - .05 * (k % 2)]], 6), T(x * (.3 - k * .019), -.14, -.55 - k * .135), CREAM); b.as(2); } });
+  const jaw = mk(b => { b.add(loft([[-.1, .3, .16, 0], [.4, .32, .14, -.02], [.9, .22, .11, 0], [1.4, .16, .08, .02], [1.55, .04, .03, .03]], 20, 14, () => 0), ax, q => hide([q[0], q[1] - .55, q[2]])); b.as(6).add(blob(2, .04, 2, 1, .17, .05, .5), T(0, .13, -.7), rgb(0xb0413f)).as(0); for (const x of [-1, 1]) for (let k = 0; k < 7; k++) b.add(lathe([[.028, 0], [.004, .13]], 6), T(x * (.25 - k * .018), .07, -.5 - k * .14), CREAM); });
+  const limbM = (r, L) => mk(b => b.add(lathe(r.map(([w, u]) => [w, u * L]), 18), I(), q => hide([q[0], q[2] < 0 ? 0 : -.2, q[1]])));
+  return { tail, body, head, jaw, thigh: limbM([[.001, -.3], [.42, -.2], [.52, .15], [.46, .45], [.3, .8], [.2, 1], [.001, 1.08]], 1.5), shin: limbM([[.001, -.12], [.22, -.03], [.27, .25], [.18, .65], [.13, 1], [.001, 1.06]], 1.35), meta: limbM([[.001, -.12], [.14, 0], [.12, .5], [.15, 1], [.001, 1.12]], .8), foot: mk(b => { for (const a of [-.42, 0, .42]) { const d = [Math.sin(a), 0, -Math.cos(a)]; b.rod([0, .1, 0], [d[0] * .62, .08, d[2] * .62], .14, .09, RX_A, 9).rod([d[0] * .62, .1, d[2] * .62], [d[0] * .86, .03, d[2] * .86], .06, .012, BLACK, 6); } }) };
+})();
+let rex = null, rexT = 20;
+function rexStep(dt) {
+  if (!rex) { if ((rexT -= dt) <= 0) { const d = Math.random() < .5 ? -1 : 1; rex = { x: WP[0] - d * 40, d, ph: 0, v: 2.7, open: 0, look: 0, roar: 0, done: false }; } return; }
+  const r = rex; if (!r.done && (r.x - WP[0] + r.d * 3) * r.d > 0) { r.done = true; r.roar = 3; tone(.4, 150, 48, 1.9, 'sawtooth', .5); tone(.3, 97, 40, 2.1, 'square', .5); hiss(.4, 900, 2.3); if (['idle', 'wait', 'walk'].includes(st)) talk(pick(['Was that a T-Rex?!', "Tell me you're seeing this.", 'Nobody make a splash.', "That's not in the fishing guide."]), 3); }
+  r.roar -= dt; const on = r.roar > 0; r.v = damp(r.v, on ? 0 : 2.7, 2.6, dt); r.open = damp(r.open, on && r.roar < 2.6 && r.roar > .5 ? 1 : .08, 7, dt); r.look = damp(r.look, on ? 1 : 0, 3, dt); if (on && r.open > .6 && !calm) shake = Math.max(shake, .22);
+  const p0 = Math.floor(r.ph * 2); r.x += r.d * r.v * dt; r.ph += r.v * dt / 5.4; if (Math.floor(r.ph * 2) !== p0) { const k = clamp(1.25 - Math.abs(r.x - WP[0]) / 42, .1, 1); tone(.32 * k, 58, 30, .3); hiss(.12 * k, 260, .3); if (!calm) shake = Math.max(shake, .16 * k); if (st !== 'walk' && !sw) ripple(WP[0] + rnd(-2, 2), WP[2] - rnd(2, 4), .3 * k); }
+  if ((r.x - WP[0]) * r.d > 42) { rex = null; rexT = rnd(35, 65); }
+}
+function drawRex(b) {
+  const r = rex; if (!r) return; const z = zFar(r.x) - 3.4, m = clamp(r.v / 2.7, 0, 1), c = Math.cos(r.ph * TAU), up = Math.cos(r.ph * TAU * 2), W = mm(T(r.x, groundY(r.x, z), z), RY(-r.d * Math.PI / 2), S(1.6)), rr = r.look * .16, H = mm(W, T(c * .09 * m, 2.72 - up * .07 * m + Math.sin(time * 1.4) * .02, 0), RY(c * .05 * m), RZ(c * .035 * m), RX(.05 + rr));
+  b.add(REX.body, H); let t = mm(H, T(0, 0, .85)); for (let k = 0; k < 5; k++) { t = mm(t, RY(Math.sin(r.ph * TAU - k * .55 + time * .5) * .11), RX(.045 - rr * .5)); b.add(REX.tail[k], t); t = mm(t, T(0, 0, 1)); }
+  const side = r.d > 0 ? -1 : 1, hd = mm(H, T(0, 1.32, -3.05), RY(side * r.look * .95 + Math.sin(time * .6) * .1 * (1 - r.look)), RX(-.12 - rr + up * .05 * m + r.open * .2)); b.add(REX.head, hd); b.add(REX.jaw, mm(hd, T(0, -.24, -.02), RX(-.06 - r.open * .62)));
+  const L = 2.1, hipOf = s => xf(H, [s * .52, -.12, .1]), fw = V.sub(xf(W, [0, 0, -1]), xf(W, [0, 0, 0])).map(v => v / 1.6);
+  for (const s of [-1, 1]) { const u = (r.ph + (s > 0 ? .5 : 0)) % 1; let z1, y, pt; if (u < .62) { const k = u / .62; z1 = lerp(-L * .65, L * .65, k); y = 0; pt = -.5 * smooth(.75, 1, k); } else { const q = (u - .62) / .38; z1 = lerp(L * .65, -L * .65, smooth(0, 1, q)); y = Math.sin(q * Math.PI) * .6; pt = lerp(-.7, .1, q); }
+    z1 *= m; y *= m; pt *= m; const F0 = xf(W, [s * .42, y, z1 - .1]), A = xf(W, [s * .42, y + .78, z1 + .2 - pt * .25]), hip = hipOf(s); let d = V.sub(A, hip); const a1 = 1.5 * 1.6, a2 = 1.35 * 1.6, l = clamp(V.len(d), .8, a1 + a2 - .01); d = V.norm(d); const q = (a1 * a1 - a2 * a2 + l * l) / (2 * l), h = Math.sqrt(Math.max(0, a1 * a1 - q * q)), pole = V.norm(V.mad(fw, d, -V.dot(fw, d))), kn = V.add(V.mad(hip, d, q), pole.map(v => v * h)), an = V.mad(hip, d, l), sc = S(1.6);
+    b.add(REX.thigh, mm(limb(hip, kn, fw), sc)); b.add(REX.shin, mm(limb(kn, an, fw), sc)); b.add(REX.meta, mm(limb(an, V.add(F0, [0, .1, 0]), fw), S(1.6, V.len(V.sub(V.add(F0, [0, .1, 0]), an)) / .8, 1.6))); const fm = mm(W, RX(pt)); fm[12] = F0[0]; fm[13] = F0[1]; fm[14] = F0[2]; b.add(REX.foot, fm); }
+}
+
+// ---------- beer ----------
+const beerMesh = (() => { const b = new Build(), g = rgb(0x6b3512); b.add(lathe([[.001, -.1], [.032, -.1], [.034, -.09], [.034, .03], [.028, .06], [.0135, .09], [.0125, .15], [.015, .152], [.015, .164], [.001, .164]], 20), I(), g).add(lathe([[.0346, -.065], [.0352, -.065], [.0352, .015], [.0346, .015]], 20), I(), CREAM).add(lathe([[.0355, -.035], [.0356, -.035], [.0356, -.015], [.0355, -.015]], 20), I(), RED); return b.mesh(); })();
+let drunk = 0, empties = 0;
+function beer() { if (st !== 'idle' || modal) return; audioOn(); if (drunk > 3.2) { talk(pick(["I've had enough.", 'Hic! No more for me.']), 2.4); return; } set('drink'); sayT = 0; tone(.12, 1900, 700, .07, 'square'); hiss(.25, 5200, .4); }
+function beerStep(dt) {
+  if (st !== 'drink') { drunk = Math.max(0, drunk - dt / 38); return; }
+  if (tt > .7 && tt < 2 && (tt * 4 | 0) !== ((tt - dt) * 4 | 0)) tone(.16, 190, 120, .1); if (tt > 2.7) { drunk = Math.min(4, drunk + 1); empties++; idle(); talk(drunk > 3 ? 'I love you, fish. Hic!' : drunk > 2 ? 'Why are there two rivers?' : drunk > 1 ? 'Ooh, wobbly. Hic!' : 'Ahh. Lovely.', 3); tone(.25, 120, 65, .45, 'sawtooth'); }
+}
+let blurS = '';
+function boozy() { // soft, swaying vision; the buttons stay sharp
+  const d = modal === 'title' ? 0 : drunk, px = d < .05 ? 0 : Math.min(3.6, d * .95) * (.8 + .2 * Math.sin(time * 1.3)), s = px ? `blur(${px.toFixed(1)}px)` : ''; if (s !== blurS) { blurS = s; canvas.style.filter = s; canvas.style.transform = s ? 'scale(1.02)' : ''; } F.drunk = d; if (d && !calm) camM = mm(camM, RY(Math.sin(time * .7) * .011 * d), RX(Math.sin(time * .53) * .007 * d), RZ(Math.sin(time * .9) * .017 * d));
 }
 </script>
 
@@ -983,25 +1075,32 @@ const GEAR = [
   { id: 'bands', n: 'Armbands', t: "He still can't swim, but he sinks slower.", p: [75] }];
 
 // ---------- save ----------
-const KEY = 'wurz-fishing-1', fresh = () => ({ coins: 0, haul: 0, best: 0, ink: [], spot: 0, gear: { line: 0, boots: 0, bait: 0, bands: 0 }, falls: 0, won: false, done: [], gi: 0, gp: 0 });
+const KEY = 'wurz-fishing-1', fresh = () => ({ coins: 0, haul: 0, best: 0, ink: [], spot: 0, gear: { line: 0, boots: 0, bait: 0, bands: 0 }, falls: 0, won: false, rd: 0, day: 0, stars: [], top: 0 });
 let G = fresh(), sound = true, chill = false;
-function load(d) { if (d && d.gear && Array.isArray(d.ink)) G = { ...fresh(), ...d, gear: { ...fresh().gear, ...d.gear } }; }
+function load(d) { if (d && d.gear && Array.isArray(d.ink)) { G = { ...fresh(), ...d, gear: { ...fresh().gear, ...d.gear } }; if (!Array.isArray(G.stars)) G.stars = []; } }
 try { load(JSON.parse(localStorage.getItem(KEY))); } catch { }
 const inkCols = () => G.ink.map(i => FISH.find(f => f.id === i)).filter(Boolean).map(f => ({ c: f.ink, eel: !!f.eel }));
 function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch { } hud(); }
-// ---------- small optional goals, one at a time ----------
-const GOALS = [
-  { t: 'Land on the target', n: 1, r: 5, f: (k, d) => k === 'land' && d },
-  { t: 'Catch 3 fish', n: 3, r: 10, f: (k, d) => k === 'catch' && !d.junk },
-  { t: 'Catch one at Lily Bay', n: 1, r: 10, f: (k, d) => k === 'catch' && !d.junk && G.spot === 1 },
-  { t: 'Hit the target 3 times running', n: 3, r: 20, f: (k, d) => k === 'land' && (d || 'reset') },
-  { t: 'Fish out some junk', n: 1, r: 10, f: (k, d) => k === 'catch' && d.junk },
-  { t: 'Catch one at Deep Rocks', n: 1, r: 15, f: (k, d) => k === 'catch' && !d.junk && G.spot === 2 },
-  { t: 'Shoo the gull in time', n: 1, r: 10, f: k => k === 'shoo' },
-  { t: 'Catch 5 without falling in', n: 5, r: 30, f: (k, d) => k === 'fall' ? 'reset' : k === 'catch' && !d.junk }];
-const goal = () => { for (let k = 0; k < GOALS.length; k++) { const i = (G.gi + k) % GOALS.length; if (!G.done.includes(i)) { G.gi = i; return GOALS[i]; } } return null; };
-function did(k, d) { const g = goal(); if (!g) return; const v = g.f(k, d); if (v === 'reset') G.gp = 0; else if (v && ++G.gp >= g.n) { G.done.push(G.gi); G.gp = 0; G.coins += g.r; goalT = 3.5; goalS = g.t; [784, 988, 1319].forEach((f, i) => tone(.14, f, f, .2, 'triangle', .35 + i * .09)); goal(); } save(); }
-function swapGoal() { if (goalT > 0) return; G.gi = (G.gi + 1) % GOALS.length; G.gp = 0; goal(); save(); }
+// ---------- five rounds make a day. Each has a job to do, a few casts and one small bonus ----------
+const ROUNDS = [
+  { n: 'Warm-up', spot: 0, t: 'Catch 2 fish', need: 2, casts: 5, tip: 'Any fish will do.', b: { t: 'Land on the target', n: 1, r: 5, f: (k, d) => k === 'land' && d } },
+  { n: 'Lily Bay', spot: 1, t: 'Catch 3 fish', need: 3, casts: 5, tip: 'Watch for the slippery eel.', b: { t: 'Hit the target twice running', n: 2, r: 15, f: (k, d) => k === 'land' && (d || 'reset') } },
+  { n: 'Shark!', spot: 0, t: 'Catch 3 fish', need: 3, casts: 6, shark: 1, tip: 'Cast well away from the fin. It steals fish off your line.', b: { t: 'Lose nothing to the shark', n: 1, r: 25, f: k => k === 'finish' && !RN.bites } },
+  { n: 'Heavyweights', spot: 2, t: 'Land 10 kg', need: 10, casts: 5, kg: 1, tip: 'Pike and golden carp are the big ones.', b: { t: 'Finish without falling in', n: 1, r: 25, f: k => k === 'finish' && !RN.falls } },
+  { n: 'Big Keith', spot: 2, t: 'Land Big Keith', need: 1, casts: 5, shark: 1, keith: 1, tip: 'He is enormous and he lives at Deep Rocks. Let go when he fights.', b: { t: 'Land him after a beer', n: 1, r: 40, f: (k, d) => k === 'catch' && d.id === 'keith' && drunk > .2 } }];
+const rd = () => ROUNDS[G.rd] || ROUNDS[0], castsFor = r => r.casts - Math.min(2, G.day) + (chill ? 3 : 0), many = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+let RN = { casts: 5, max: 5, prog: 0, bites: 0, falls: 0, gp: 0, bonus: false }, banT = 0, endGo = null;
+function did(k, d) { const g = rd().b; if (RN.bonus) return; const v = g.f(k, d); if (v === 'reset') RN.gp = 0; else if (v && ++RN.gp >= g.n) { RN.bonus = true; G.coins += g.r; if (k !== 'finish') { goalT = 3.5; goalS = g.t; } [784, 988, 1319].forEach((f, i) => tone(.14, f, f, .2, 'triangle', .35 + i * .09)); save(); } }
+const progress = () => rd().kg ? Math.min(rd().need, RN.prog).toFixed(1).replace('.0', '') + '/' + rd().need + ' kg' : rd().keith ? '' : RN.prog + '/' + rd().need;
+function startRound(k) { G.rd = clamp(k | 0, 0, ROUNDS.length - 1); const r = rd(), n = castsFor(r); RN = { casts: n, max: n, prog: 0, bites: 0, falls: 0, gp: 0, bonus: false }; G.spot = r.spot; sw = gull = miss = react = null; aim = yaw = -.3; aimR = 9; parts = []; gullT = Math.max(gullT, 12); place(); idle(); shark = r.shark ? newShark() : null; sayT = 0; banT = 3; $('banA').textContent = 'Round ' + (G.rd + 1); $('banB').textContent = r.t + ' with ' + many(n, 'cast'); jingle([523, 659, 784]); save(); }
+function judge() { // is the round won or lost?
+  const r = rd(); if (RN.prog >= r.need) {
+    did('finish'); const spare = RN.max - r.need, one = r.kg || r.keith, s = RN.casts >= (one ? RN.max - 2 : spare - 1) ? 3 : RN.casts >= 1 ? 2 : 1; G.stars[G.rd] = s; const pay = s * 5 + (G.rd + 1) * 5; G.coins += pay; jingle([523, 659, 784, 1047, 1319]);
+    const extra = 'Round pay: ' + plural(pay) + '.' + (RN.bonus ? ' Bonus done: ' + r.b.t.toLowerCase() + ', +' + r.b.r + '.' : ''), last = G.rd === ROUNDS.length - 1;
+    if (last) { const tot = G.stars.reduce((a, b) => a + (b || 0), 0); G.top = Math.max(G.top || 0, tot); G.won = true; ending('River champion!', 'Big Keith is landed and all five rounds are done. ' + tot + ' of 15 stars, ' + G.haul.toFixed(1) + ' kg of fish. Best day: ' + G.top + ' stars. ' + (G.day < 2 ? 'Tomorrow you get one cast fewer each round.' : 'Can you beat it?'), 'Fish another day', () => startRound(0), s); G.day++; G.rd = 0; G.stars = []; G.haul = 0; }
+    else { const nx = ROUNDS[G.rd + 1]; ending('Round ' + (G.rd + 1) + ' done!', extra + ' Next is ' + nx.n.replace('!', '') + ': ' + nx.t[0].toLowerCase() + nx.t.slice(1) + '. ' + nx.tip, 'Start round ' + (G.rd + 2), () => startRound(G.rd), s); G.rd++; } save(); }
+  else if (RN.casts <= 0) { tone(.2, 300, 90, .6, 'sawtooth'); ending('Out of casts', (r.keith ? 'Big Keith is still down there.' : 'You got ' + progress() + (r.kg ? '' : ' fish') + '.') + ' ' + r.tip + ' You keep your coins, so try the shop.', 'Try round ' + (G.rd + 1) + ' again', () => startRound(G.rd)); }
+}
 const plural = n => n + (n === 1 ? ' coin' : ' coins');
 function hud() { $('coins').textContent = plural(G.coins); $('bInk').textContent = 'Tattoos ' + G.ink.length + '/' + FISH.length; $('bShop').classList.toggle('new', GEAR.some(g => g.p[G.gear[g.id]] <= G.coins)); }
 
@@ -1020,7 +1119,7 @@ const jingle = a => a.forEach((f, i) => tone(.16, f, f, .26, 'triangle', i * .1)
 
 // ---------- state ----------
 const WP = [0, DECK, -2.55], spot = () => SPOTS[G.spot] || SPOTS[0], z0 = () => WP[2] - 2.65, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let time = 0, st = 'title', tt = 0, modal = 'title', hold = false, power = 0, over = 0, yaw = -.3, aim = -.3, bob = null, fish = [], hooked = null, tension = 0, surge = 0, surgeT = 2, biteT = 0, got = null, sw = null, parts = [], rings = [], shake = 0, gull = null, gullT = 26, keithT = 0, nudge = 0, aimR = 9, miss = null, react = null, goalT = 0, goalS = '', gag = 0, sayT = 0, sayS = '';
+let time = 0, st = 'title', tt = 0, modal = 'title', hold = false, power = 0, over = 0, yaw = -.3, aim = -.3, bob = null, fish = [], hooked = null, tension = 0, surge = 0, surgeT = 2, biteT = 0,  got = null, sw = null, parts = [], rings = [], shake = 0, gull = null, gullT = 26, nudge = 0, aimR = 9, miss = null, react = null, goalT = 0, goalS = '', gag = 0, sayT = 0, sayS = '';
 const keys = {}, set = s => { st = s; tt = 0; }, talk = (s, t = 2.4) => { sayS = s; sayT = t; };
 const polar = (a, r) => [WP[0] - Math.sin(a) * r, 0, WP[2] - Math.cos(a) * r];
 const toYaw = (x, z) => Math.atan2(-(x - WP[0]), -(z - WP[2])), distTo = (x, z) => Math.hypot(x - WP[0], z - WP[2]);
@@ -1038,7 +1137,7 @@ function spawn(sp, inside) {
 }
 function stock() {
   const w = spot().w, open = FISH.filter(f => w[f.id]), tot = open.reduce((a, f) => a + w[f.id], 0), first = !fish.length;
-  while (fish.filter(f => !f.sp.junk).length < 15) { let r = Math.random() * tot, s = open[0]; for (const f of open) if ((r -= w[f.id]) < 0) { s = f; break; } spawn(s, first); }
+  while (fish.filter(f => !f.sp.junk).length < (rd().keith ? 7 : 15)) { let r = Math.random() * tot, s = open[0]; for (const f of open) if ((r -= w[f.id]) < 0) { s = f; break; } spawn(s, first); }
   if (!fish.some(f => f.sp.junk)) fish.push({ sp: Math.random() < .7 ? JUNK[0] : JUNK[1], x: WP[0] + rnd(-7, 7), z: z0() - rnd(3, 15), h: rnd(0, 6), mood: 'junk', cool: 0, ph: 0 });
 }
 
@@ -1047,7 +1146,7 @@ const canAim = () => ['idle', 'charge'].includes(st);
 function down() {
   if (modal) return; audioOn(); hold = true;
   if (st === 'walk') { if (walk.go) settle(walk.to); else if (walk.near >= 0) settle(walk.near); return; }
-  if (st === 'idle') { set('charge'); power = over = 0; }
+  if (st === 'idle') { if (RN.casts <= 0 || RN.prog >= rd().need) return; set('charge'); power = over = 0; }
   else if (st === 'bite') strike();
   else if (st === 'wait') { const off = bob.r - aimR; miss = { x: bob.x, z: bob.z, s: bob.hit ? 'On target, no bite' : Math.max(1, Math.round(Math.abs(off))) + (off < 0 ? ' m short' : ' m too far') }; bob.from = [bob.x, 0, bob.z]; set('recall'); hiss(.2, 3000, .5); splash(bob.x, bob.z, .5); }
   else if (st === 'caught' && tt > .8) idle();
@@ -1073,7 +1172,7 @@ surface.addEventListener('pointermove', e => {
   else if (st === 'idle' && drag.aim) aimAt(e.clientX, e.clientY); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (drag && drag.id !== e.pointerId) return; drag = null; walk.sx = walk.sz = 0; $('stick').hidden = true; up(); });
 surface.addEventListener('contextmenu', e => e.preventDefault()); surface.addEventListener('touchstart', e => e.cancelable && e.preventDefault(), { passive: false });
-addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space' && !modal && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (!e.repeat) down(); } if (e.code === 'KeyG' && !modal) shoo(); if (e.code === 'KeyW' && !e.repeat && !modal && st === 'idle') setOff(); if (e.code === 'Escape') { if (['shop', 'ink', 'pause'].includes(modal)) show(null); else if (!modal) show('pause'); } });
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space' && !modal && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (!e.repeat) down(); } if (e.code === 'KeyG' && !modal) shoo(); if (e.code === 'KeyB' && !e.repeat) beer(); if (e.code === 'KeyW' && !e.repeat && !modal && st === 'idle') setOff(); if (e.code === 'Escape') { if (['shop', 'ink', 'pause'].includes(modal)) show(null); else if (!modal) show('pause'); } });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space') up(); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; drag = null; walk.sx = walk.sz = 0; $('stick').hidden = true; if (st === 'charge') idle(); hold = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !modal) show('pause'); });
@@ -1082,7 +1181,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !mo
 const walk = { x: 0, y: DECK, z: -2.55, h: 0, ph: 0, sp: 0, vx: 0, vz: 0, acc: 0, turn: 0, sx: 0, sz: 0, go: null, near: 0 };
 function setOff() { if (st !== 'idle' || modal) return; miss = null; Object.assign(walk, { x: WP[0], y: WP[1], z: WP[2], h: yaw, sp: 0, vx: 0, vz: 0, acc: 0, turn: 0, sx: 0, sz: 0, go: null, near: G.spot }); fish = []; if (gull) gull = null; set('walk'); sayT = 0; }
 function walkTo(k) { const s = SPOTS[k], here = [walk.x, pathZ(walk.x)], pts = []; if (walk.z < zNear(walk.x) + 1.4 || Math.abs(walk.x) < 1 && walk.z < 3.7) pts.push([onJetty(walk.x, walk.z) ? 0 : walk.x, Math.max(here[1], onJetty(walk.x, walk.z) ? 3.75 : -9)]); const n = Math.max(1, Math.ceil(Math.abs(s.x - walk.x) / 3)); for (let i = 1; i <= n; i++) { const x = lerp(walk.x, s.x, i / n); pts.push([x, Math.abs(x) < 1.2 ? 3.75 : pathZ(x)]); } pts.push([s.x, s.z]); walk.go = Math.hypot(walk.x - s.x, walk.z - s.z) < .5 ? null : pts; walk.to = k; if (!walk.go) settle(k); }
-function settle(k) { const s = SPOTS[k]; G.spot = k; WP[0] = s.x; WP[1] = s.y; WP[2] = s.z; walk.go = null; aim = yaw = -.3; aimR = 9; miss = null; fish = []; stock(); $('stick').hidden = true; save(); idle(); const left = Object.keys(s.w).filter(i => !G.ink.includes(i)).length; talk(s.n + '. ' + (left ? left + ' new fish here.' : 'Caught them all here.'), 3); }
+function settle(k) { const s = SPOTS[k], home = walk.home; walk.home = false; if (shark && G.spot !== k) { G.spot = k; WP[0] = s.x; WP[2] = s.z; shark = newShark(); } G.spot = k; WP[0] = s.x; WP[1] = s.y; WP[2] = s.z; walk.go = null; aim = yaw = -.3; aimR = 9; miss = null; fish = []; stock(); $('stick').hidden = true; save(); idle(); const left = Object.keys(s.w).filter(i => !G.ink.includes(i)).length; if (!home) talk(s.n + '. ' + (left ? left + ' new fish here.' : 'Caught them all here.'), 3); }
 function stroll(dt) {
   let dx = walk.sx + (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0), dz = walk.sz + (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW && tt > .4 ? 1 : 0), l = Math.hypot(dx, dz), want = 3.2 * Math.min(1, l);
   if (l > .15) walk.go = null; else if (walk.go) { const last = walk.go.length === 1, [gx, gz] = walk.go[0]; dx = gx - walk.x; dz = gz - walk.z; l = Math.hypot(dx, dz); if (l < (last ? .14 : .55)) { walk.go.shift(); if (!walk.go.length) return settle(walk.to); } want = last ? Math.min(5.6, 1.1 + l * 3) : 5.6; } else want = 0;
@@ -1096,28 +1195,29 @@ function stroll(dt) {
 function jump(f) { if (!f.j) f.j = .001; }
 function idle() { set('idle'); gag = 0; bob = hooked = null; tension = power = 0; hold = false; }
 function scare(f) { if (!f) return; f.mood = 'swim'; f.cool = 6; f.v = 3.2; f.dir = toYaw(f.x, f.z) + rnd(-.8, .8); }
-function cast() { const r = 3.6 + clamp(power, 6, 100) * .222; bob = { a: yaw, r, x: 0, y: 0, z: 0, dip: 0 }; bob.from = rod().tip; set('cast'); hiss(.2, 3800, .3); }
+function cast() { const r = 3.6 + clamp(power, 6, 100) * .222; bob = { a: yaw, r, x: 0, y: 0, z: 0, dip: 0 }; bob.from = rod().tip; RN.casts--; set('cast'); hiss(.2, 3800, .3); }
 function strike() { const f = hooked; set('reel'); tension = 25; surge = 0; surgeT = rnd(1.2, 2.4); f.mood = 'hooked'; bob.r = bob.r0 = distTo(f.x, f.z); bob.a = toYaw(f.x, f.z); splash(f.x, f.z, 1.2); tone(.14, 520, 540, .1, 'square'); tone(.14, 780, 800, .14, 'square', .08); talk(f.sp.id === 'keith' ? "IT'S KEITH!" : f.sp.junk ? 'Hang on...' : f.sp.s > 3 ? "She's a big one!" : 'Got one!'); }
 function lose(msg) { scare(hooked); idle(); react = { k: 'gutted', t: 0 }; talk(msg); tone(.16, 320, 70, .4, 'sawtooth'); hud(); }
 function inkUp() { const old = inkArm; inkArm = armMeshes(inkCols()); drop(old); }
 function land() {
   const f = hooked, sp = f.sp, kg = rnd(...sp.kg); fish = fish.filter(x => x !== f); 
   const first = !sp.junk && !G.ink.length, pay = Math.max(1, Math.round(sp.v * (.75 + .5 * (kg - sp.kg[0]) / (sp.kg[1] - sp.kg[0])))), isNew = !sp.junk && !G.ink.includes(sp.id);
-  if (isNew) { G.ink.push(sp.id); inkUp(); if (G.ink.length === 5 && !G.ink.includes('keith')) keithT = 5; }
+  if (isNew) { G.ink.push(sp.id); inkUp(); }
+  RN.prog += sp.junk ? 0 : rd().kg ? kg : rd().keith ? +(sp.id === 'keith') : 1;
   const bonus = first ? 30 : isNew ? 10 : 0; G.coins += pay + bonus; if (!sp.junk) G.haul += kg; G.best = Math.max(G.best, G.haul); got = sp; did('catch', sp); splash(...[polar(yaw, 2)].flatMap(p => [p[0], p[2]]), 1.6); bob = hooked = null; set('caught');
   $('cName').textContent = sp.n; $('cInfo').textContent = kg.toFixed(1) + ' kg, +' + plural(pay); $('cNew').hidden = !isNew; $('cNew').textContent = first ? 'First catch! +30 bonus and a new tattoo' : 'New tattoo! +10 bonus'; nudge = first ? 1 : 0;
   talk(sp.id === 'boot' ? 'Not even my size.' : sp.id === 'trolley' ? "There's a quid in that!" : 'Oh yeah!', 3); jingle(sp.junk ? [300, 240] : isNew ? [523, 659, 784, 1047, 1319] : [523, 659, 784]); save();
 }
-function fall(why) { scare(hooked); hooked = bob = null; hold = false; tension = 0; G.falls++; did('fall'); const p = polar(yaw, 3.3); sw = { x: p[0], z: Math.min(p[2], WP[2] - 2.35), s: 0, v: 0, air: 100, wave: 2.6, duck: 0 }; sw.x0 = sw.x; set('fall'); talk(why, 1.6); tone(.25, 700, 120, .7, 'triangle'); save(); }
+function fall(why) { if (st === 'charge') RN.casts--; RN.falls++; scare(hooked); hooked = bob = null; hold = false; tension = 0; G.falls++; did('fall'); const p = polar(yaw, 3.3); sw = { x: p[0], z: Math.min(p[2], WP[2] - 2.35), s: 0, v: 0, air: 100, wave: 2.6, duck: 0 }; sw.x0 = sw.x; set('fall'); talk(why, 1.6); tone(.25, 700, 120, .7, 'triangle'); save(); }
 function shoo() { if (!gull || gull.gone) return; gull.gone = true; gull.v = [3, 3.4, -4]; G.coins += 3; did('shoo'); talk('Oi! Get off! +3'); tone(.12, 900, 1500, .25, 'sawtooth'); save(); }
 
 const QUIP = { minnow: 'Right in the glasses!', perch: 'Did it just slap me?', trout: 'Oi! That was my face.', bream: 'No kissing.', eel: 'Hold still, you noodle!', pike: "It's eyeing up my chain.", gold: 'Ooh, fancy.', keith: 'Photo! Quick! My arms!' };
 // ---------- rules ----------
 function step(dt) {
   tt += dt; sayT -= dt; goalT -= dt; if (react && (react.t += dt) > 1.1) react = null; stock();
-  if (canAim()) { aim = clamp(aim - ((keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0)) * dt * .9, -.8, .8); if (st === 'idle') aimR = clamp(aimR + ((keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0)) * dt * 9, 5.5, 24); yaw = damp(yaw, aim, 7, dt); } else if (st === 'reel' && hooked) yaw = damp(yaw, toYaw(hooked.x, hooked.z), 5, dt);
-  if (keithT > 0 && st === 'idle' && (keithT -= dt) <= 0) { talk('Something massive moved by Deep Rocks...', 5); tone(.5, 60, 35, 1.4, 'sawtooth'); shake = .5; }
-  if (G.spot === 2 && G.ink.length >= 5 && keithT <= 0 && !fish.some(f => f.sp.id === 'keith') && ['idle', 'wait'].includes(st) && Math.random() < dt / 7) spawn(FISH[7]);
+  if (canAim()) { aim = clamp(aim - ((keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0)) * dt * .9, -.8, .8); if (st === 'idle') aimR = clamp(aimR + ((keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0)) * dt * 9, 5.5, 24); yaw = damp(yaw, aim + Math.sin(time * 1.9) * .022 * drunk, 7, dt); } else if (st === 'reel' && hooked) yaw = damp(yaw, toYaw(hooked.x, hooked.z), 5, dt);
+  if (rd().keith && G.spot === 2 && !fish.some(f => f.sp.id === 'keith') && ['idle', 'wait'].includes(st) && Math.random() < dt / 1.5) spawn(FISH[7], true);
+  banT -= dt; beerStep(dt); rexStep(dt);
   for (const f of fish) {
     f.cool -= dt; f.sw = (f.sw ?? f.ph) + dt * (f.mood === 'hooked' ? surge ? 25 : 13 : 2.5 + (f.v || 0) * 7); if (f.j && (f.j += dt) > .75) { f.j = 0; splash(f.x, f.z, 1 + f.sp.len); hiss(.18, 1500, .3); } if (f.mood !== 'swim') continue;
     f.v = damp(f.v, f.sp.id === 'keith' ? .4 : .34, .8, dt); if ((f.turn -= dt) < 0) { f.turn = rnd(1.2, 3.6); f.dir += rnd(-.9, .9); f.v = Math.max(f.v, rnd(.7, 1.5)); } // a kick of the tail, then a glide
@@ -1127,17 +1227,19 @@ function step(dt) {
   }
   fish = fish.filter(f => Math.abs(f.x - WP[0]) < 23);
 
+  sharkStep(dt);
   if (st === 'walk') return stroll(dt);
   if (st === 'recall') { const p = clamp(tt / .6, 0, 1), to = rod().tip; bob.x = lerp(bob.from[0], to[0], p); bob.z = lerp(bob.from[2], to[2], p); bob.y = lerp(0, to[1] - .5, p) + Math.sin(p * Math.PI) * .7; if (p === 1) idle(); return; }
   if (st === 'charge') { power = Math.min(100, power + dt * 46); if (power >= 100 && (over += dt) > 1) { if (chill) cast(); else fall('Whoa whoa WHOA'); } }
   else if (st === 'cast') { const T1 = .55 + bob.r * .022, t = Math.min(tt, T1), p = t / T1, to = polar(bob.a, bob.r); bob.x = lerp(bob.from[0], to[0], p); bob.z = lerp(bob.from[2], to[2], p); bob.y = bob.from[1] * (1 - p) + 4.9 * t * (T1 - t); // a proper throw, under gravity
     if (p === 1) {
       bob.y = 0; miss = null; splash(bob.x, bob.z, 1.3); tone(.3, 420, 140, .16); set('wait'); const g = polar(aim, aimR), bonk = fish.find(f => !f.sp.junk && f.cool <= 0 && Math.hypot(f.x - bob.x, f.z - bob.z) < .5); bob.hit = Math.hypot(g[0] - bob.x, g[2] - bob.z) < .9;
-      if (bob.hit) { react = { k: 'yes', t: 0 }; talk(pick(['Bang on!', 'Right on the money.', 'Look at that!']), 1.6); tone(.14, 880, 1320, .16, 'triangle', .08); } if (bonk) { jump(bonk); talk('Sorry, mate!', 1.6); } did('land', bob.hit); } }
+      if (bob.hit) { react = { k: 'yes', t: 0 }; talk(pick(['Bang on!', 'Right on the money.', 'Look at that!']), 1.6); tone(.14, 880, 1320, .16, 'triangle', .08); } if (bonk) { jump(bonk); talk('Sorry, mate!', 1.6); } did('land', bob.hit);
+      if (shark && shark.cool <= 2 && Math.hypot(shark.x - bob.x, shark.z - bob.z) < 1.3) { chomp(bob.x, bob.z); return chill ? lose('I hooked the SHARK!') : fall('I hooked the SHAAARK!'); } } }
   else if (st === 'wait') {
     if (hold) { bob.r -= 2.6 * dt; bob.a += clamp(yaw - bob.a, -.3 * dt, .3 * dt); if ((time * 9 | 0) !== ((time - dt) * 9 | 0)) { tone(.03, 1500, 1400, .02, 'square'); ripple(bob.x, bob.z, .25); } }
     const p = polar(bob.a, bob.r); bob.x = p[0]; bob.z = p[2];
-    let best = null, bd = 99; for (const f of fish) { if (f.cool > 0) continue; const d = Math.hypot(f.x - bob.x, f.z - bob.z), r = f.sp.junk ? .55 : 1.7 + G.gear.bait * .7 + f.sp.len * .3 + tt * .55; if (d < r && d < bd) { best = f; bd = d; } }
+    let best = null, bd = 99; for (const f of fish) { if (f.cool > 0) continue; const d = Math.hypot(f.x - bob.x, f.z - bob.z), r = f.sp.junk ? .55 : 1.7 + G.gear.bait * .7 + f.sp.len * .3 + (f.sp.id === 'keith' ? 2.5 : 0) + tt * .55; if (d < r && d < bd) { best = f; bd = d; } }
     if (best) { hooked = best; if (best.sp.junk) strike(); else { best.mood = 'nibble'; best.nib = 1 + (Math.random() * 2 | 0); best.nt = .4; set('nibble'); } }
   } else if (st === 'nibble' || st === 'bite') {
     const f = hooked, dx = bob.x - f.x, dz = bob.z - f.z, l = Math.hypot(dx, dz) || .01, want = f.sp.len * .5 + .06; let e = Math.atan2(-dx, -dz) - f.h; f.h += Math.atan2(Math.sin(e), Math.cos(e)) * Math.min(1, dt * 7);
@@ -1149,7 +1251,7 @@ function step(dt) {
     if (surgeT <= 0) { surge = surge ? 0 : 1; surgeT = surge ? rnd(.6, 1 + s * .12) : rnd(1.9, 3.4); if (surge && s > 0 && !f.sp.junk) { f.side = Math.random() < .5 ? -1 : 1; splash(f.x, f.z, 1 + s * .2); hiss(.2, 1500, .3); if (s >= 2) jump(f); } }
     if (f.sp.junk || s === 0) surge = 0;
     bob.rv = damp(bob.rv || 0, hold ? -4.3 / (1 + s * .12) * (surge ? .25 : 1) : (.15 + s * .04) * (surge ? 1.8 : 1), 9, dt); bob.r += bob.rv * dt;
-    if (hold) { tension += (17 + s * 5) * (surge ? 1.25 : 1) * (1 - G.gear.line * .12) * dt; if ((time * 12 | 0) !== ((time - dt) * 12 | 0)) tone(.035, 1100 + tension * 8, 1000, .02, 'square'); }
+    if (hold) { tension += (17 + s * 4.1) * (surge ? 1.25 : 1) * (1 - G.gear.line * .12) * (1 - Math.min(3, drunk) * .07) * dt; if ((time * 12 | 0) !== ((time - dt) * 12 | 0)) tone(.035, 1100 + tension * 8, 1000, .02, 'square'); }
     else { tension -= (surge ? 34 : 58) * dt; }
     tension = Math.max(0, tension); bob.r = Math.min(bob.r, bob.r0 + 2, 26.3); if (surge) bob.a = clamp(bob.a + f.side * dt * 1.6 / Math.max(3, bob.r), -.85, .85);
     const p = polar(bob.a, bob.r), q = surge ? Math.sin(time * 19) * .12 : 0; f.x = p[0] + q; f.z = p[2]; const want = surge ? bob.a + f.side * 1.3 : hold ? bob.a + Math.PI : bob.a; let e = want - f.h; f.h += Math.atan2(Math.sin(e), Math.cos(e)) * Math.min(1, dt * 6);
@@ -1166,16 +1268,16 @@ function step(dt) {
     const g = (G.gear.bands ? 1.05 : 1.65) * (1 + Math.min(G.falls, 8) * .03); sw.v = Math.min(sw.v + g * dt, 1.3); sw.s += sw.v * dt; if (sw.s < 0) { sw.s = 0; sw.v = Math.max(0, sw.v); } if (sw.s > .8) { sw.s = .8; sw.v = 0; }
     if ((sw.wave -= dt) <= 0) { sw.v += .62; sw.wave = rnd(1.8, 3); splash(sw.x - .5, sw.z, 1); hiss(.2, 1200, .3); }
     sw.x = sw.x0 + Math.sin(tt * .6) * .3; sw.air = sw.s > .3 ? sw.air - 27 * dt : Math.min(100, sw.air + 9 * dt); if (sw.s > .3 && Math.random() < dt * 9) ripple(sw.x + rnd(-.2, .2), sw.z, .3); sw.duck = clamp(tt / 9.5, 0, 1);
-    if (sw.air <= 0) { set('sink'); sayT = 0; tone(.25, 240, 40, 1.6, 'triangle'); } else if (sw.duck >= 1 && sw.s < .34) { set('rescue'); sw.fx = sw.x; sw.fz = sw.z; jingle([392, 523, 659]); talk('Cheers, duck.', 3); }
-  } else if (st === 'rescue') { const p = clamp(tt / 2.8, 0, 1); sw.x = lerp(sw.fx, WP[0] + 2.3, p); sw.z = lerp(sw.fz, WP[2] + .95, p); sw.s = damp(sw.s, 0, 5, dt); if (Math.random() < dt * 5) ripple(sw.x, sw.z, .4); if (p === 1) { sw = null; idle(); if (Math.random() < .4) { G.coins += 6; talk("There's a minnow in my shorts! +6", 3.5); jingle([523, 784]); save(); } else talk("I'm fine. Totally fine.", 3); } }
-  else if (st === 'sink') { sw.s = Math.min(1.7, sw.s + dt * .55); if (Math.random() < dt * 7 && tt < 2.6) ripple(sw.x + rnd(-.2, .2), sw.z, .4); if (tt > 3.4) ending('Wurz drowned', 'He floated as long as he could. The haul was ' + G.haul.toFixed(1) + ' kg, best ever ' + G.best.toFixed(1) + ' kg. His loose change is on the riverbed, but he keeps his gear and his tattoos.', 'Fish again'); }
+    if (sw.air <= 0) { set('sink'); sayT = 0; tone(.25, 240, 40, 1.6, 'triangle'); } else if (sw.duck >= 1 && sw.s < .34) { set('rescue'); jingle([392, 523, 659]); talk('Cheers, duck.', 3); }
+  } else if (st === 'rescue') { if (tow(dt)) { const q = [sw.x, sw.z], h = sw.h; sw = null; idle(); setOff(); walk.x = q[0]; walk.z = q[1]; walk.y = groundY(...q); walk.h = h + Math.PI; walk.near = -1; walk.home = true; walkTo(G.spot); if (Math.random() < .4) { G.coins += 6; talk("There's a minnow in my shorts! +6", 3.5); jingle([523, 784]); save(); } else talk("I'm fine. Totally fine.", 3); } }
+  else if (st === 'sink') { sw.s = Math.min(1.7, sw.s + dt * .55); if (Math.random() < dt * 7 && tt < 2.6) ripple(sw.x + rnd(-.2, .2), sw.z, .4); if (tt > 3.4) ending('Wurz drowned', 'He floated as long as he could. His loose change is on the riverbed, but he keeps his gear and his tattoos. Tap faster next time.', 'Try round ' + (G.rd + 1) + ' again', () => { G.coins = 0; startRound(G.rd); talk('Right. Never speak of that.'); }); }
 
   // the seagull
   if (!gull && (st === 'idle' || st === 'wait') && G.coins >= 40 && (gullT -= dt) <= 0) { gull = { p: [WP[0] + 9, 6, WP[2] - 13.5] }; tone(.1, 1400, 900, .3, 'sawtooth'); }
   if (gull) { if (gull.gone) { gull.p = V.mad(gull.p, gull.v, dt); if (gull.p[1] > 11) { gull = null; gullT = rnd(28, 50); } } else { const d = V.sub([spot().bucket[0], WP[1] + .4, spot().bucket[1]], gull.p), l = V.len(d); gull.p = V.mad(gull.p, d, (['idle', 'wait', 'nibble'].includes(st) ? 3.4 : 0) * dt / l); if (l < .25) { const n = Math.min(G.coins, 8 + (G.coins * .08 | 0)); G.coins -= n; gull.gone = true; gull.v = [3, 2.6, -3]; talk('That gull nicked ' + plural(n) + '!'); tone(.12, 1500, 800, .4, 'sawtooth'); save(); } } }
   if (st === 'idle' && nudge && tt > .5) { nudge = 0; talk('Enough for better bait. Try the shop!', 5); }
   if (st === 'idle' && tt > 9 && sayT <= 0) { talk(pick(['Oh yeah. Let me catch something.', 'Might try another spot.', 'Lovely day for it.', 'Six foot and scared of ducks.', 'Mind the edge, Wurz.', 'Chain stays on.']), 3); tt = 1; }
-  if (st === 'idle' && !G.won && G.ink.includes('keith')) { G.won = true; save(); ending('You caught Big Keith!', 'The legend of the river, landed by Wurz. Haul so far: ' + G.haul.toFixed(1) + ' kg. The tattoo is his biggest yet.', 'Keep fishing'); }
+  if (st === 'idle' && tt > .35) judge();
 }
 
 // ---------- drawing ----------
@@ -1187,19 +1289,22 @@ function shot() { // where the camera wants to be: [eye, target, field of view]
   if (modal === 'title') return tall ? [[1.0, 1.9, -6.6], [.05, .75, -2.55], .8] : [[1.1, 2.0, -5.6], [-.95, 1.62, -2.55], .72];
   if (sw) return st === 'sink' ? [[sw.x + .8, 1.7 + tt * .25, sw.z - 3.4], [sw.x, .3 + tt * .2, sw.z], .9] : st === 'fall' ? [[sw.x + 2.6, 2.2, sw.z - 3.4], [sw.x * .5, .9, (sw.z + WP[2]) / 2], .95] : [[sw.x + .5, 1.15, sw.z - 2.9], [sw.x + .25, .25, sw.z], .95];
   if (st === 'caught') { const big = got.len > 2; return [[WP[0] + .55, WP[1] + 1.53, WP[2] - (big ? 4.85 : 2.8)], [WP[0] + (tall || big ? 0 : -.35), WP[1] + 1.43, WP[2]], .85]; }
+  if (st === 'drink') { const a = yaw - .62; return [[WP[0] - Math.sin(a) * 2.5, WP[1] + 1.62, WP[2] - Math.cos(a) * 2.5], [WP[0], WP[1] + 1.38, WP[2]], tall ? .8 : .72]; }
   if (st === 'walk') return tall ? [[walk.x + .3, 4.6, walk.z + 7], [walk.x, .9, walk.z - 2], .95] : [[walk.x + .3, 3.9, walk.z + 6.2], [walk.x, 1.1, walk.z - 2], .95];
   if (st === 'reel') return [rot([1.15, 3.2, 5.2]), rot([.45, .5, -Math.max(5, bob.r * .6)]), .95];
   return tall ? [rot([.9, 4.2, 5.6]), rot([.25, .2, -7]), 1.0] : [rot([1.15, 3.9, 5.9]), rot([.55, .3, -7.4]), .95];
 }
 const leap = f => f.j ? Math.sin(f.j / .75 * Math.PI) * (.55 + f.sp.len * .4) : 0;
 function draw(dt) {
-  const [e, t, fv] = shot(), view = modal === 'title' || st === 'caught' ? 'front' : sw ? 'water' : st === 'walk' ? 'walk' : 'back'; if (view !== lastView) { lastView = view; cam = { e, t }; curFov = fv; } // cut, never fly through him
+  const [e, t, fv] = shot(), view = st === 'drink' ? 'sip' : modal === 'title' || st === 'caught' ? 'front' : sw ? 'water' : st === 'walk' ? 'walk' : 'back'; if (view !== lastView) { lastView = view; cam = { e, t }; curFov = fv; } // cut, never fly through him
   const k = drag?.aim && st === 'idle' ? 0 : modal === 'title' ? 3 : st === 'caught' || st === 'fall' ? 5 : 3.6; cam.e = cam.e.map((v, i) => damp(v, e[i], k, dt)); cam.t = cam.t.map((v, i) => damp(v, t[i], k, dt)); curFov = damp(curFov, fv, k, dt); shake = Math.max(0, shake - dt * 1.2);
   const sh = calm ? 0 : shake * .09; camM = lookAt(cam.e.map(v => v + rnd(-1, 1) * sh), cam.t); const asp = canvas.clientWidth / canvas.clientHeight; F.cam = camM; F.fov = asp < .9 ? Math.min(1.75, 2 * Math.atan(Math.tan(curFov / 2) * Math.min(.9 / asp, 1.45))) : curFov;
+  boozy();
   const b = F.scene; b.clear(); F.ghost.clear(); F.time = time;
   b.add(jettyMesh, I()); b.add(padsMesh, I()); { const [x, z] = spot().bucket, y = SPOTS[G.spot].y; b.add(bucketMesh, T(x, y, z)); if (G.haul > 0) drawFish(b, FISH[1], mm(T(x + .05, y + .38, z), RX(1.2)), 0); if (G.haul > 4) drawFish(b, FISH[2], mm(T(x - .06, y + .36, z + .04), RY(2), RX(1.1)), 0); }
   const fy = groundY(-5.5, 8); b.add(fireM, T(-5.5, fy, 8)); for (const q of [0, 1, 2]) b.add(flameM, mm(T(-5.5 + (q - 1) * .1, fy + .08, 8), RY(time * (2 + q)), S(.8, .8 + Math.sin(time * 9 + q * 2) * .22, .8))); b.add(tentM, mm(T(-8.6, groundY(-8.6, 10), 10), RY(2.3), S(1.25)));
   for (const f of fish) { const near = f === hooked; if (f.sp.junk) b.add(f.sp.mesh, mm(T(f.x, near && st === 'reel' ? -.1 : -.35, f.z), RY(f.h), RX(.4))); else drawFish(b, f.sp, mm(T(f.x, near && st === 'reel' ? -.03 - f.sp.len * .02 + (surge ? Math.abs(Math.sin(time * 9)) * .2 : 0) + leap(f) : -.2 - f.sp.len * .06 + leap(f) * 1.1, f.z), RY(f.h), RX(f.j ? .9 - f.j / .75 * 1.8 : 0), RY(near && surge ? Math.sin(time * 13) * .3 : 0), RZ(near && surge ? Math.sin(time * 16) * .5 : f.roll || 0)), f.sw ?? 0, near && st === 'reel' ? surge ? 1.8 : 1.1 : .4 + (f.v || 0) * .55); }
+  drawShark(b); drawRex(b); { const [x, z] = spot().bucket, y = SPOTS[G.spot].y; for (let k = 0; k < Math.min(6, empties); k++) b.add(beerMesh, T(x - .12 + k % 2 * .13, y + .1, z + .3 + (k >> 1) * .12)); }
   line(b, drawWurz(b));
   if (st === 'idle' && !modal || st === 'charge') { for (let r = 3.8 + time * .8 % 1.5; r < aimR - .8; r += 1.5) { const p = polar(yaw, r); b.add(markMesh, mm(T(p[0], .03, p[2]), S(.13))); } const p = polar(yaw, aimR); b.add(targetMesh, mm(T(p[0], .04, p[2]), S(1 + aimR * .02))); } // aim line and target
   if (st === 'charge') { const p = polar(yaw, 3.6 + power * .222); b.add(markMesh, mm(T(p[0], .05, p[2]), S(1 + Math.sin(time * 8) * .06))); }
@@ -1216,19 +1321,19 @@ const txt = {}, put = (id, s) => { if (txt[id] !== s) { txt[id] = s; $(id).textC
 let touchy = matchMedia('(pointer: coarse)').matches;
 const ACT = { // the one big button always says what to do next
   idle: () => ['Hold to cast', touchy ? 'Drag the target to aim' : 'Drag the target to aim, or use the arrows'], charge: () => power >= 100 ? ['Let go!', chill ? '' : "He's going in..."] : Math.abs(3.6 + power * .222 - aimR) < .9 ? ['Now! Let go', "It's on the target"] : ['Let go to cast', 3.6 + power * .222 < aimR ? 'Wait for the target' : 'Gone past it'], wait: () => ['Reel in', tt < 1 ? 'Wait for a bite' : 'Waiting for a bite'], nibble: () => ['Wait...', 'Something is nibbling'], bite: () => ['Tap!', 'Hook it now'],
-  reel: () => surge || tension > 72 ? ['Let go!', surge ? "It's fighting" : 'The line is too tight'] : ['Hold to reel', 'Let go when it goes red'], caught: () => ['Carry on', ''], float: () => ['Keep tapping!', 'Hold on for the duck'], walk: () => walk.go ? ['Skip the walk', 'To ' + SPOTS[walk.to].n] : walk.near >= 0 ? ['Fish here', SPOTS[walk.near].n] : ['Walk', touchy ? 'Drag anywhere, or tap a spot' : 'Arrow keys, or click a spot'] };
+  reel: () => surge || tension > 72 ? ['Let go!', surge ? "It's fighting" : 'The line is too tight'] : ['Hold to reel', 'Let go when it goes red'], caught: () => ['Carry on', ''], float: () => ['Keep tapping!', 'Hold on for the duck'], drink: () => ['Glug, glug...', 'Steadier hands, blurrier eyes'], walk: () => walk.go ? ['Skip the walk', 'To ' + SPOTS[walk.to].n] : walk.near >= 0 ? ['Fish here', SPOTS[walk.near].n] : ['Walk', touchy ? 'Drag anywhere, or tap a spot' : 'Arrow keys, or click a spot'] };
 function overlay() {
   const play = !modal, a = play && ACT[st]?.(), red = st === 'bite' || st === 'float' || st === 'charge' && power >= 100 || st === 'reel' && (surge || tension > 72);
   vis('act', !!a); if (a) { put('aMain', a[0]); put('aSub', a[1]); $('act').classList.toggle('red', !!red); $('act').classList.toggle('down', hold); $('aFill').style.transform = `scaleX(${st === 'charge' ? power / 100 : 0})`; }
-  vis('hud', modal !== 'title'); vis('bite', st === 'bite' && play); vis('card', st === 'caught' && play); vis('gull', !!gull && !gull.gone && play && ['idle', 'wait', 'nibble'].includes(st)); vis('bWalk', st === 'idle' && play); for (const id of ['bShop', 'bInk']) vis(id, play && st === 'idle');
-  { const g = goal(), won = goalT > 0, on = play && (won ? ['idle', 'wait', 'nibble', 'caught'] : ['idle', 'wait', 'nibble']).includes(st) && (won || !!g); vis('goal', on); if (on) { put('goalA', won ? 'Goal done!' : 'Goal, +' + g.r + ' coins'); put('goalB', won ? goalS : g.t + (g.n > 1 ? ' ' + G.gp + '/' + g.n : '')); $('goal').classList.toggle('won', won); } }
+  vis('hud', modal !== 'title'); vis('bite', st === 'bite' && play); vis('card', st === 'caught' && play); vis('gull', !!gull && !gull.gone && play && ['idle', 'wait', 'nibble'].includes(st)); vis('side', st === 'idle' && play); { const on = play && banT > 0 && ['idle', 'charge'].includes(st); vis('banner', on); } for (const id of ['bShop', 'bInk']) vis(id, play && st === 'idle');
+  { const won = goalT > 0, on = play && ['idle', 'wait', 'nibble', 'caught'].includes(st); vis('goal', on); if (on) { put('goalA', won ? 'Bonus done! +' + rd().b.r : 'Round ' + (G.rd + 1) + ' of 5, ' + many(RN.casts, 'cast') + ' left'); put('goalB', won ? goalS : rd().t + ' ' + progress()); $('goal').classList.toggle('won', won); } }
   { const on = play && !!miss && (st === 'idle' || st === 'charge'); vis('miss', on); if (on) { put('miss', miss.s); const p = project([miss.x, .75, miss.z]), w = $('miss').offsetWidth / 2 + 8; vis('miss', p[2] && p[0] > 0 && p[0] < innerWidth); $('miss').style.transform = `translate(${clamp(p[0], w, innerWidth - w)}px,${p[1]}px) translate(-50%,-100%)`; } }
   const reel = play && st === 'reel', air = play && st === 'float'; vis('meter', reel || air); vis('track', reel);
   if (reel) { const p = clamp(1 - (bob.r - 2.5) / Math.max(.5, bob.r0 - 2.5), 0, 1); put('mDist', Math.max(1, Math.ceil(bob.r - 2.5)) + ' m to go'); $('mFish').style.left = (1 - p) * 100 + '%'; $('mDone').style.transform = `scaleX(${p})`; put('mName', 'Line tension'); }
   if (air) put('mName', 'Breath'); if (reel || air) { const v = air ? sw.air : tension; $('mBar').style.transform = `scaleX(${clamp(v, 0, 100) / 100})`; $('meter').classList.toggle('bad', air ? v < 40 : !!red); }
-  const tags = []; SPOTS.forEach((s, k) => { const el = $('spot' + k), on = play && st === 'walk'; let p; if (on) p = project([s.x, s.y + 1.7, s.z]); vis('spot' + k, on && walk.near !== k); if (on) { const w = el.offsetWidth / 2 + 10, x = clamp(p[2] ? p[0] : s.x < walk.x ? 0 : innerWidth, w, innerWidth - w); if (walk.near !== k) tags.push({ el, x, w: el.offsetWidth, h: el.offsetHeight, y: !p[2] || Math.abs(p[0] - x) > 1 ? 122 : clamp(p[1], 122, innerHeight * .55) }); const left = Object.keys(s.w).filter(i => !G.ink.includes(i)).length, keith = k === 2 && G.ink.length >= 5 && !G.ink.includes('keith'); put('spotN' + k, (p[0] < x - 1 ? '‹ ' : '') + s.n + (p[0] > x + 1 ? ' ›' : '')); put('spotT' + k, keith ? 'Something huge...' : left ? left + ' new fish' : 'All caught'); el.classList.toggle('near', walk.near === k); } });
+  const tags = []; SPOTS.forEach((s, k) => { const el = $('spot' + k), on = play && st === 'walk'; let p; if (on) p = project([s.x, s.y + 1.7, s.z]); vis('spot' + k, on && walk.near !== k); if (on) { const w = el.offsetWidth / 2 + 10, x = clamp(p[2] ? p[0] : s.x < walk.x ? 0 : innerWidth, w, innerWidth - w); if (walk.near !== k) tags.push({ el, x, w: el.offsetWidth, h: el.offsetHeight, y: !p[2] || Math.abs(p[0] - x) > 1 ? 122 : clamp(p[1], 122, innerHeight * .55) }); const left = Object.keys(s.w).filter(i => !G.ink.includes(i)).length, keith = k === 2 && rd().keith; put('spotN' + k, (p[0] < x - 1 ? '‹ ' : '') + s.n + (p[0] > x + 1 ? ' ›' : '')); put('spotT' + k, keith ? 'Something huge...' : left ? left + ' new fish' : 'All caught'); el.classList.toggle('near', walk.near === k); } });
   tags.sort((a, b) => a.y - b.y).forEach((a, i) => { for (const o of tags.slice(0, i)) if (Math.abs(a.x - o.x) < (a.w + o.w) / 2 + 8 && a.y - a.h < o.y + 8 && o.y - o.h < a.y + 8) a.y = o.y + a.h + 8; a.el.style.transform = `translate(${a.x}px,${a.y}px) translate(-50%,-100%)`; }); // never on top of each other
-  let on = sayT > 0 && !!sayS && play && !drag?.aim && $('gull').hidden && !(st === 'reel' && tt > 1.3); vis('say', on); if (on) { put('say', sayS); const p = project(sw ? [sw.x, .75 - sw.s * .3, sw.z] : [WP[0], WP[1] + (st === 'caught' ? 2.12 : 2.0), WP[2]]), el = $('say'), w = el.offsetWidth / 2 + 12, X = clamp(p[0], w, Math.max(w, (st === 'caught' && innerHeight < 461 ? $('card').getBoundingClientRect().left + 4 : innerWidth) - w)), top = clamp(p[1], reel || air ? 246 : Math.max(142, $('goal').hidden ? 0 : $('goal').getBoundingClientRect().bottom + 8 + el.offsetHeight), innerHeight - 120); let Y = top;
+  let on = sayT > 0 && !!sayS && play && $('banner').hidden && !drag?.aim && $('gull').hidden && !(st === 'reel' && tt > 1.3); vis('say', on); if (on) { put('say', sayS); const p = project(sw ? [sw.x, .75 - sw.s * .3, sw.z] : [WP[0], WP[1] + (st === 'caught' ? 2.12 : 2.0), WP[2]]), el = $('say'), w = el.offsetWidth / 2 + 12, X = clamp(p[0], w, Math.max(w, (st === 'caught' && innerHeight < 461 ? $('card').getBoundingClientRect().left + 4 : innerWidth) - w)), top = clamp(p[1], reel || air ? 246 : Math.max(142, $('goal').hidden ? 0 : $('goal').getBoundingClientRect().bottom + 8 + el.offsetHeight), innerHeight - 120); let Y = top;
     if (st === 'idle' || st === 'charge') { // never cover the target or the last-cast label
       const keep = [], g = polar(yaw, aimR), q = project(g), e = project([g[0] + .95, 0, g[2]]), r = Math.abs(e[0] - q[0]) + 4; keep.push([q[0] - r, q[1] - r * .7, q[0] + r, q[1] + r * .7]); if (miss && !$('miss').hidden) { const m = $('miss').getBoundingClientRect(); keep.push([m.left - 4, m.top - 4, m.right + 4, m.bottom + 24]); }
       const least = $('goal').hidden ? 66 : $('goal').getBoundingClientRect().bottom + 8, hits = () => keep.find(k => X - w + 8 < k[2] && X + w - 8 > k[0] && Y - el.offsetHeight < k[3] && Y > k[1]); for (let n = 0, k; n < 4 && (k = hits()); n++) Y = k[1] - 6; if (Y - el.offsetHeight < least) on = false;
@@ -1237,8 +1342,8 @@ function overlay() {
 }
 
 // ---------- menus ----------
-function show(id) { if (modal) $(modal).hidden = true; modal = id; hold = false; if (st === 'charge') idle(); if (id) { $(id).hidden = false; for (const e of [$(id), ...$(id).querySelectorAll('div,ul')]) e.scrollTop = 0; $(id).querySelector('.go').focus({ preventScroll: true }); } else canvas.focus({ preventScroll: true }); }
-function ending(t, p, b) { $('endT').textContent = t; $('endP').textContent = p; $('bAgain').textContent = b; show('end'); }
+function show(id) { if (id === 'pause') { const r = rd(); $('rdT').textContent = 'Round ' + (G.rd + 1) + ': ' + r.n; $('rdP').textContent = r.t + (progress() ? ' (' + progress() + ' so far)' : '') + '. ' + many(RN.casts, 'cast') + ' left. ' + r.tip; $('rdB').textContent = 'Bonus: ' + r.b.t.toLowerCase() + ', +' + r.b.r + ' coins' + (RN.bonus ? '. Done!' : '.'); } if (modal) $(modal).hidden = true; modal = id; hold = false; if (st === 'charge') idle(); if (id) { $(id).hidden = false; for (const e of [$(id), ...$(id).querySelectorAll('div,ul')]) e.scrollTop = 0; $(id).querySelector('.go').focus({ preventScroll: true }); } else canvas.focus({ preventScroll: true }); }
+function ending(t, p, b, then, stars = 0) { endGo = then; vis('stars', !!stars); $('stars').innerHTML = '★'.repeat(stars) + '<i>' + '★'.repeat(3 - stars) + '</i>'; $('endT').textContent = t; $('endP').textContent = p; $('bAgain').textContent = b; show('end'); }
 function shop() {
   $('purse').textContent = 'You have ' + plural(G.coins) + '.';
   $('items').innerHTML = GEAR.map(g => { const l = G.gear[g.id], p = g.p[l]; return `<div><span><b>${g.n}${g.p.length > 1 ? ' ' + l + ' of ' + g.p.length : ''}</b>${g.t}</span><button id="buy-${g.id}" ${p === undefined || p > G.coins ? 'disabled' : ''}>${p === undefined ? 'Owned' : p + ' coins'}</button></div>`; }).join('');
@@ -1246,12 +1351,12 @@ function shop() {
 }
 const hex = n => '#' + n.toString(16).padStart(6, '0');
 function ink() { $('list').innerHTML = FISH.map(f => { const y = G.ink.includes(f.id), at = SPOTS.filter(s => s.w[f.id]).map(s => s.n).join(' or ') || 'Deep Rocks'; return `<li class="${y ? '' : 'no'}"><svg viewBox="0 0 60 28" aria-hidden="true"><path d="${f.eel ? 'M57 12C48 4 42 22 32 15S14 6 3 17C14 12 20 27 32 21S46 14 57 16Z' : 'M56 14Q38 -4 16 12L4 3Q9 14 4 25L16 16Q38 32 56 14Z'}" ${y ? `fill="${f.eel ? '#4c6328' : hex(f.b)}"` : 'fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"'}/></svg><span>${y ? f.n : f.id === 'keith' ? 'Something huge' : 'Not caught yet'}<small>${at}</small></span></li>`; }).join(''); }
-const begin = c => { chill = c; audioOn(); show(null); place(); idle(); talk('Oh yeah! Let me catch something.', 3); };
+const begin = c => { chill = c; audioOn(); show(null); startRound(G.rd); };
 $('bGo').onclick = () => begin(false); $('bChill').onclick = () => begin(true);
 $('bShop').onclick = () => { shop(); show('shop'); }; $('bInk').onclick = () => { ink(); show('ink'); }; for (const b of document.querySelectorAll('.back')) b.onclick = () => show(null); for (const i of ['shop', 'ink', 'pause']) $(i).onclick = e => { if (e.target === $(i)) show(null); }; // tapping outside closes it too
 $('bSnd').onclick = () => { sound = !sound; $('bSnd').setAttribute('aria-pressed', sound); $('bSnd').classList.toggle('mute', !sound); if (ac) sound ? ac.resume() : ac.suspend(); else audioOn(); canvas.focus({ preventScroll: true }); };
-$('bAgain').onclick = () => { if (st === 'sink') { G.coins = 0; G.haul = 0; sw = null; save(); idle(); talk('Right. Never speak of that.'); } show(null); };
-$('gull').onclick = shoo; $('goal').onclick = () => { swapGoal(); canvas.focus({ preventScroll: true }); }; $('bWalk').onclick = () => { audioOn(); setOff(); canvas.focus({ preventScroll: true }); }; SPOTS.forEach((s, k) => $('spot' + k).onclick = () => { walkTo(k); canvas.focus({ preventScroll: true }); });
+$('bAgain').onclick = () => { show(null); const g = endGo; endGo = null; g?.(); }; $('bRedo').onclick = () => { show(null); startRound(G.rd); }; $('bBeer').onclick = () => { beer(); canvas.focus({ preventScroll: true }); };
+$('gull').onclick = shoo; $('goal').onclick = () => { if (st !== 'caught') show('pause'); }; $('bWalk').onclick = () => { audioOn(); setOff(); canvas.focus({ preventScroll: true }); }; SPOTS.forEach((s, k) => $('spot' + k).onclick = () => { walkTo(k); canvas.focus({ preventScroll: true }); });
 
 // ---------- loop. On slower machines trade sharpness for speed, as in Holdout ----------
 function goLight() { touchy = true; if (!lowPower) { lowPower = true; resScale = Math.min(resScale, 1.35); } }
@@ -1267,7 +1372,7 @@ function frame(now) {
 }
 if (touchy && !matchMedia('(any-pointer: fine)').matches) goLight();
 function place() { const s = spot(); WP[0] = s.x; WP[1] = s.y; WP[2] = s.z; fish = []; stock(); }
-function start(d) { if (d && d.G) { load(d.G); if (d.play) { chill = !!d.chill; show(null); idle(); } } if (!SPOTS[G.spot]) G.spot = 0; if (modal !== 'title') place(); inkUp(); hud(); requestAnimationFrame(frame); }
+function start(d) { if (d && d.G) { load(d.G); if (d.play) { chill = !!d.chill; show(null); startRound(G.rd); } } if (!SPOTS[G.spot]) G.spot = 0; if (modal !== 'title') place(); inkUp(); hud(); requestAnimationFrame(frame); }
 start({});
 </script>
 
