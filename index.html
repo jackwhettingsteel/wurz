@@ -20,7 +20,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}button:disa
 #hud p{padding:0 14px;line-height:44px;border-radius:10px;font-weight:700;font-variant-numeric:tabular-nums}#hud i{flex:1}
 #hud #goal{padding:5px 14px;line-height:1.2;text-align:left;font-size:15px}#goal small,#goal b{display:block}#goal small{color:var(--sun);font-size:13px}#hud #goal.won{background:var(--sun);color:var(--ink)}#goal.won small{color:inherit}
 #miss{position:fixed;left:0;top:0;padding:3px 10px;border-radius:8px;background:#f0a51e;color:var(--ink);font-weight:700;font-size:15px;pointer-events:none;width:max-content}
-#bSnd{padding:8px 12px;line-height:0}#bSnd.mute .w{display:none}#bSnd.mute{opacity:.6}#bShop.new:not(:disabled){background:var(--sun)!important;color:var(--ink)!important}
+#bSet{padding:8px 12px;line-height:0}#hud #bSet.on{background:#e0368c}
+.sw{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:none;color:inherit;border-radius:0;border-top:1px solid #1d2a2655;padding:12px 0;font-weight:500;line-height:1.35}.sw span{flex:1}.sw b{display:block;font-size:18px}.sw i{flex:none;position:relative;width:56px;height:32px;border-radius:16px;background:#8d9189;transition:background .15s}.sw i:after{content:'';position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true] i{background:#2f8a52}.sw[aria-checked=true] i:after{transform:translateX(24px)}#set .go{margin-top:10px}#bShop.new:not(:disabled){background:var(--sun)!important;color:var(--ink)!important}
 #dock{position:fixed;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;align-items:stretch;pointer-events:none}
 #side{display:flex;flex-direction:column;gap:6px;flex:none}#side button{pointer-events:auto;background:rgba(24,34,30,.86);line-height:1.15;border-radius:14px;padding:8px 14px;font-size:15px}
 #banner{position:fixed;left:0;right:0;top:27%;text-align:center;pointer-events:none;color:#fff;text-shadow:0 3px 0 var(--ink),0 0 16px rgba(0,0,0,.55);padding:0 16px}#banner b{display:block;font:800 clamp(40px,9vw,76px)/1.02 "Avenir Next Condensed","Arial Narrow",Impact,sans-serif;color:var(--sun)}#banner span{font-weight:700;font-size:20px}
@@ -56,7 +57,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}button:disa
 <body>
 <canvas id="c" tabindex="0" aria-label="Wurz's river. Arrow keys aim, hold Space to cast."></canvas>
 <div class="over" id="nogl" hidden><div><h2>This browser can't draw the river</h2><p>Try an up-to-date Chrome, Safari or Edge.</p></div></div>
-<div id="hud" hidden><p id="coins"></p><button id="goal" title="About this round" hidden><small id="goalA"></small><b id="goalB"></b></button><i></i><button id="bShop">Shop</button><button id="bInk">Tattoos</button><button id="bSnd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor"/><path class="w" d="M15.5 8.5q3 3.5 0 7M18.5 5.5q6 6.5 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<div id="hud" hidden><p id="coins"></p><button id="goal" title="About this round" hidden><small id="goalA"></small><b id="goalB"></b></button><i></i><button id="bShop">Shop</button><button id="bInk">Tattoos</button><button id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2.8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8" cy="17" r="2.8" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button></div>
 <div id="meter" hidden><div id="track"><b id="mDist"></b><div class="rail"><span id="mDone"></span><svg id="mFish" viewBox="0 0 60 28" aria-hidden="true"><path d="M4 14Q22 -4 44 12L56 3Q51 14 56 25L44 16Q22 32 4 14Z" fill="#fff" stroke="#1d2a26" stroke-width="3"/></svg></div></div><b id="mName"></b><div class="bar"><span id="mBar"></span></div></div>
 <button id="spot0" class="spot" hidden><b id="spotN0"></b><small id="spotT0"></small></button><button id="spot1" class="spot" hidden><b id="spotN1"></b><small id="spotT1"></small></button><button id="spot2" class="spot" hidden><b id="spotN2"></b><small id="spotT2"></small></button>
 <div id="stick" hidden><span id="knob"></span></div>
@@ -68,6 +69,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}button:disa
 <div class="over" id="shop" hidden><div><h2>Tackle shop</h2><p id="purse"></p><div id="items"></div><button class="go back">Back to the river</button></div></div>
 <div class="over" id="ink" hidden><div><h2>Wurz's tattoos</h2><p>Catch a species once and it's on his arm for life.</p><ul id="list"></ul><button class="go back">Back to the river</button></div></div>
 <div class="over" id="pause" hidden><div><h2 id="rdT"></h2><p id="rdP"></p><p id="rdB"></p><div class="row"><button class="go back">Keep fishing</button><button id="bRedo">Restart round</button></div></div></div>
+<div class="over" id="set" hidden><div><h2>Settings</h2><button class="sw" id="swRnd" role="switch" aria-checked="false"><span><b>Random mode</b>Catch dinosaurs, pianos, anything. Things fall out of the sky.<span id="finds"></span></span><i></i></button><button class="sw" id="swSnd" role="switch" aria-checked="true"><span><b>Sound</b></span><i></i></button><button class="go back">Back to the river</button></div></div>
 <div class="over" id="end" hidden><div><h2 id="endT"></h2><p id="stars" aria-hidden="true"></p><p id="endP"></p><button class="go" id="bAgain"></button></div></div>
 <script>
 // Small WebGL2 renderer: maths, geometry helpers, shaders, shadows. No dependencies.
@@ -920,7 +922,7 @@ function leg(b, M, H, s, f) { // f: { p: ankle in M, yaw, pitch }
   b.add(thighMesh, limb(hip, kn, fw)); b.add(shinMesh, limb(kn, an, fw)); const R = mm(M, RY(f.yaw || 0), RX(f.pitch || 0)); R[12] = an[0]; R[13] = an[1]; R[14] = an[2]; b.add(shoeMesh, R);
 }
 function body(b, M, A, mood, feet, look = 0, nod = 0) {
-  const H = mm(A, T(0, .92, 0)), br = Math.sin(time * 1.7) * .009; b.add(bodyMesh, mm(H, S(1 + br * .35, 1 + br * .25, 1 + br))); b.add(heads[mood], mm(H, T(0, .5, 0), RY(look), RX(nod), T(0, .065, 0)));
+  const H = mm(A, T(0, .92, 0)), br = Math.sin(time * 1.7) * .009; b.add(bodyMesh, mm(H, S(1 + br * .35, 1 + br * .25, 1 + br))); b.add(heads[mood], mm(H, T(0, .5, 0), RY(look), RX(nod), T(0, .065 - (headK - 1) * .07, 0), S(headK)));
   leg(b, M, H, -1, feet[0]); leg(b, M, H, 1, feet[1]);
 }
 const STAND = [{ p: [-.13, .08, -.05], yaw: .22 }, { p: [.14, .08, .07], yaw: -.26 }];
@@ -956,13 +958,14 @@ function drawWurz(b) {
   }
   if (st === 'walk') { gait(b); return null; }
   if (st === 'caught' || modal === 'title') {
-    const title = modal === 'title', hop = st === 'caught' && !calm ? Math.abs(Math.sin(tt * 7.5)) * .11 * Math.max(0, 1 - tt / 1.1) : 0, sway = Math.sin(time * 1.1) * .014, M = mm(T(...(title ? [0, DECK, -2.55] : WP)), RY(title ? -.32 : -.12)), heavy = st === 'caught' && got.len > 1.2;
+    const title = modal === 'title', hop = st === 'caught' && !calm ? Math.abs(Math.sin(tt * 7.5)) * .11 * Math.max(0, 1 - tt / 1.1) : 0, sway = Math.sin(time * 1.1) * .014, M = mm(T(...(title ? [0, DECK, -2.55] : WP)), RY(title ? -.32 : -.12)), heavy = st === 'caught' && got.len > 1.2, aloft = st === 'caught' && got.obj;
     const G1 = st === 'caught' && gag && tt < 4, sl = G1 && tt < 2.7 ? Math.sin((tt - 1.5) * 15.7) : 0, A = mm(M, T(sway, .905 + hop - (heavy ? .035 : 0), heavy ? .04 : 0), RY(Math.sin(time * .8) * .03), RX(heavy ? .09 : .01), RZ(sway * -1.2), T(0, -.92, 0)), feet = STAND.map(f => ({ ...f, p: [f.p[0], f.p[1] + hop * .9, f.p[2]], pitch: -hop * 2.4 }));
     body(b, M, A, title ? 'smile' : G1 && got.id !== 'gold' ? got.id === 'eel' || got.id === 'keith' ? 'grit' : 'wow' : 'grin', feet, title ? Math.sin(time * .5) * .16 : G1 && !heavy ? sl * .18 : 0, title ? Math.sin(time * .37) * .03 : heavy ? -.12 : 0);
     if (title) { reach(b, A, SHL, [-.29, .95, -.14], plainArm, [-1, 0, .6], 0); reach(b, A, SHR, [.37, 1.16, -.3], inkArm, [1, -.5, .1], 0); const B = xf(M, [.37, .05, -.3]), C = xf(M, [.42, 3, -.34]); seg(b, B, xf(M, [.38, 1.2, -.312]), .013, rgb(0x3a2418)); seg(b, B, C, .006, RED); return null; }
+    if (aloft) { const y = 1.9 + got.h * got.len / 2, by = Math.abs(Math.sin(time * 3)) * .03; reach(b, A, SHL, [-.3, 1.86 + by, -.04], plainArm, [-1, -.1, .1], 0); reach(b, A, SHR, [.3, 1.86 + by, -.04], inkArm, [1, -.1, .1], 0); drawThing(b, got, mm(A, T(0, y + by, -.02), RY(.75 + Math.sin(time * .9) * .45), RZ(Math.sin(time * 2.3) * .05))); return null; }
     const hy = got.len > 2 ? .78 : heavy ? 1.1 : 1.78;
     if (heavy) { reach(b, A, SHL, [-.33, hy, -.3], plainArm, [-1, -.3, .2], 0); reach(b, A, SHR, [.33, hy, -.3], inkArm, [1, -.3, .2], 0); drawFish(b, got, mm(A, T(got.id === 'pike' ? sl * .06 : 0, hy + .06 + (got.id === 'pike' || got.id === 'keith' ? Math.abs(sl) * .07 : 0), -.36 - got.len * .03), RY(Math.PI / 2), RX(Math.sin(time * 8) * .05 + (G1 && got.id !== 'gold' ? sl * .16 : 0))), time * (G1 ? 26 : 9), G1 ? 2.4 : .7); }
-    else { reach(b, A, SHL, [-.4, 1.9, -.05], plainArm, [-1, -.2, .1], 0); reach(b, A, SHR, [.36, 1.7, -.3], inkArm, [1, -.4, 0], 0); const F1 = mm(A, T(.36 - (got.id === 'bream' ? Math.abs(sl) * .2 : 0), 1.73 - got.len * .42, -.34), RZ(Math.sin(time * 5) * .09 + (got.id === 'perch' || got.id === 'trout' ? Math.max(0, sl) * -2.1 : 0)), RY(1.2), RX(got.junk ? 0 : Math.PI / 2)); got.junk ? b.add(got.mesh, mm(F1, S(got.len))) : drawFish(b, got, F1, time * 12, .6 + .7 * Math.max(0, Math.sin(time * 1.9))); }
+    else { reach(b, A, SHL, [-.4, 1.9, -.05], plainArm, [-1, -.2, .1], 0); reach(b, A, SHR, [.36, 1.7, -.3], inkArm, [1, -.4, 0], 0); const F1 = mm(A, T(.36 - (got.id === 'bream' ? Math.abs(sl) * .2 : 0), 1.73 - got.len * .42, -.34), RZ(Math.sin(time * 5) * .09 + (got.id === 'perch' || got.id === 'trout' ? Math.max(0, sl) * -2.1 : 0)), RY(1.2), RX(got.junk || got.obj ? 0 : Math.PI / 2)); got.junk || got.obj ? b.add(got.mesh, mm(F1, S(got.len))) : drawFish(b, got, F1, time * 12, .6 + .7 * Math.max(0, Math.sin(time * 1.9))); }
     return null;
   }
   const r = rod(), hop = react?.k === 'yes' && !calm ? Math.abs(Math.sin(react.t * 8.5)) * .1 * Math.max(0, 1 - react.t) : 0, A = mm(T(0, hop, 0), r.A), feet = planted(yaw).map(f => ({ ...f, p: [f.p[0], f.p[1] + hop, f.p[2]], pitch: f.pitch - hop * 2 }));
@@ -1010,10 +1013,11 @@ const newShark = () => ({ x: WP[0] + (Math.random() < .5 ? -12 : 12), z: WP[2] -
 function chomp(x, z) { shark.j = .001; shark.cool = 15; shark.goal = null; splash(x, z, 5); hiss(.6, 1200, .8); tone(.35, 90, 45, .5, 'sawtooth'); if (!calm) shake = Math.max(shake, .6); RN.bites++; }
 function sharkStep(dt) {
   const s = shark; if (!s) return; s.cool -= dt; s.warn -= dt; if (s.j && (s.j += dt) > .8) { s.j = 0; splash(s.x, s.z, 4); hiss(.4, 900, .5); }
-  const prey = s.cool > 0 ? null : st === 'reel' && hooked && !hooked.sp.junk && hooked.sp.id !== 'keith' ? { x: hooked.x, z: hooked.z, r: 8.5, v: 2.5, b: .95 } : st === 'wait' || st === 'nibble' ? { x: bob.x, z: bob.z, r: 4, v: 1.5, b: .8 } : null, near = prey && Math.hypot(prey.x - s.x, prey.z - s.z) < prey.r; let v = 1.25, g = s.goal;
-  if (st === 'float' && sw) { const a = tt * .9; g = [sw.x + Math.cos(a) * 2.7, sw.z - 1.6 + Math.sin(a) * 1.6]; v = 2.4; } else if (st === 'rescue') { g = [s.x, zFar(s.x) + 4]; v = 3.4; }
+  const tame = !rd().shark, prey = s.cool > 0 || tame ? null : st === 'reel' && hooked && !hooked.sp.junk && hooked.sp.id !== 'keith' ? { x: hooked.x, z: hooked.z, r: 8.5, v: 2.5, b: .95 } : st === 'wait' || st === 'nibble' ? { x: bob.x, z: bob.z, r: 4, v: 1.5, b: .8 } : null, near = prey && Math.hypot(prey.x - s.x, prey.z - s.z) < prey.r; let v = 1.25, g = s.goal;
+  if (tame && !s.said && tt > 2.5 && banT <= 0 && sayT <= 0 && st === 'idle' && s.z > WP[2] - 19) { s.said = true; talk(G.rd ? "That fin is following me." : pick(['Is that... a fin?', 'Big fish, that one.', 'Nice doggy.']), 3); }
+  if (st === 'float' && sw && !tame) { const a = tt * .9; g = [sw.x + Math.cos(a) * 2.7, sw.z - 1.6 + Math.sin(a) * 1.6]; v = 2.4; } else if (st === 'rescue') { g = [s.x, zFar(s.x) + 4]; v = 3.4; }
   else if (near) { g = [prey.x, prey.z]; v = prey.v; if (s.warn <= 0) { s.warn = 6; talk(st === 'reel' ? 'Shark! Reel it in!' : 'Shark! Get the bait out!', 1.8); [0, .28, .56, .74].forEach((d, i) => tone(.3, i % 2 ? 69 : 62, i % 2 ? 68 : 61, .2, 'sawtooth', d)); } if (Math.hypot(prey.x - s.x, prey.z - s.z) < prey.b) { const f = hooked, was = st; chomp(prey.x, prey.z); if (f) fish = fish.filter(q => q !== f); hooked = null; return lose(was === 'reel' ? 'That shark nicked my fish!' : 'Shark ate my bait!'); } }
-  else if (!g || Math.hypot(g[0] - s.x, g[1] - s.z) < 1.5) g = s.goal = [WP[0] + rnd(-12, 12), WP[2] - rnd(7, 21)];
+  else if (!g || Math.hypot(g[0] - s.x, g[1] - s.z) < 1.5) g = s.goal = [WP[0] + rnd(-12, 12), WP[2] - rnd(tame ? 9 : 7, 21)];
   s.v = damp(s.v, v, 2, dt); const e = wrap(Math.atan2(-(g[0] - s.x), -(g[1] - s.z)) - s.h); s.roll = damp(s.roll || 0, clamp(e, -1, 1) * .25, 3, dt); s.h += clamp(e, -1, 1) * dt * (near ? 3.2 : 1.5); s.x -= Math.sin(s.h) * s.v * dt; s.z = clamp(s.z - Math.cos(s.h) * s.v * dt, zFar(s.x) + 3, WP[2] - 4); s.sw += dt * (2.5 + s.v * 2.4); if (Math.random() < dt * s.v * 1.6) ripple(s.x, s.z, .22);
 }
 function drawShark(b) { const s = shark; if (!s) return; const u = s.j / .8, up = s.j ? Math.sin(u * Math.PI) * 1.5 : 0; drawFish(b, SHARK, mm(T(s.x, -.36 + up + Math.sin(time * 1.3) * .03, s.z), RY(s.h), RX(s.j ? .8 - u * 1.7 : 0), RZ(s.roll || 0)), s.sw, .7); }
@@ -1036,7 +1040,7 @@ let rex = null, rexT = 20;
 function rexStep(dt) {
   if (!rex) { if ((rexT -= dt) <= 0) { const d = Math.random() < .5 ? -1 : 1; rex = { x: WP[0] - d * 40, d, ph: 0, v: 2.7, open: 0, look: 0, roar: 0, done: false }; } return; }
   const r = rex; if (!r.done && (r.x - WP[0] + r.d * 3) * r.d > 0) { r.done = true; r.roar = 3; tone(.4, 150, 48, 1.9, 'sawtooth', .5); tone(.3, 97, 40, 2.1, 'square', .5); hiss(.4, 900, 2.3); if (['idle', 'wait', 'walk'].includes(st)) talk(pick(['Was that a T-Rex?!', "Tell me you're seeing this.", 'Nobody make a splash.', "That's not in the fishing guide."]), 3); }
-  r.roar -= dt; const on = r.roar > 0; r.v = damp(r.v, on ? 0 : 2.7, 2.6, dt); r.open = damp(r.open, on && r.roar < 2.6 && r.roar > .5 ? 1 : .08, 7, dt); r.look = damp(r.look, on ? 1 : 0, 3, dt); if (on && r.open > .6 && !calm) shake = Math.max(shake, .22);
+  r.roar -= dt; const on = r.roar > 0; r.v = damp(r.v, on ? 0 : r.fast ? 9 : 2.7, 2.6, dt); r.open = damp(r.open, on && r.roar < 2.6 && r.roar > .5 ? 1 : .08, 7, dt); r.look = damp(r.look, on ? 1 : 0, 3, dt); if (on && r.open > .6 && !calm) shake = Math.max(shake, .22);
   const p0 = Math.floor(r.ph * 2); r.x += r.d * r.v * dt; r.ph += r.v * dt / 5.4; if (Math.floor(r.ph * 2) !== p0) { const k = clamp(1.25 - Math.abs(r.x - WP[0]) / 42, .1, 1); tone(.32 * k, 58, 30, .3); hiss(.12 * k, 260, .3); if (!calm) shake = Math.max(shake, .16 * k); if (st !== 'walk' && !sw) ripple(WP[0] + rnd(-2, 2), WP[2] - rnd(2, 4), .3 * k); }
   if ((r.x - WP[0]) * r.d > 42) { rex = null; rexT = rnd(35, 65); }
 }
@@ -1065,6 +1069,75 @@ function boozy() { // soft, swaying vision; the buttons stay sharp
 </script>
 
 <script>
+// Random mode: catch absolutely anything while the sky falls in. Switched on and off in Settings.
+'use strict';
+let THINGS = null; // built the first time Random mode is switched on
+function things() {
+  if (THINGS) return THINGS; THINGS = [];
+  const X = [-1, 1], C = h => rgb(h), box = (b, w, h, d, x, y, z, c, r = .03) => b.add(rbox(w, h, d, r), T(x, y, z), c), ball = (b, r, x, y, z, c, ry = r, rz = r) => b.add(blob(3, 0, 1, 1, r, ry, rz), T(x, y, z), c), tube = (b, r, h, x, y, z, c, r2 = r, n = 20) => b.add(cyl(r, h, n, r2), T(x, y, z), c);
+  const make = (id, n, len, kg, v, s, q, f) => { // every model is scaled to one unit across and centred
+    const b = new Build(); f(b); const lo = [9, 9, 9], hi = [-9, -9, -9]; for (let k = 0; k < b.v.length; k += 11) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], b.v[k + i]); hi[i] = Math.max(hi[i], b.v[k + i]); }
+    const big = Math.max(...hi.map((h, i) => h - lo[i])); for (let k = 0; k < b.v.length; k += 11) for (let i = 0; i < 3; i++) b.v[k + i] = (b.v[k + i] - (lo[i] + hi[i]) / 2) / big; THINGS.push({ id, n, len, kg, v, s, q, obj: 1, d: [0, .85], h: (hi[1] - lo[1]) / big, mesh: b.mesh() }); };
+  const eyes = (b, x, y, z, r = .05) => { for (const k of X) { ball(b, r, x * k, y, z, WHITE); ball(b, r * .55, x * k * 1.08, y, z - r * .7, BLACK); } };
+  const dino = (b, c, o) => { const d = vary(c, .6), belly = mixc(c, CREAM, .6), skin = q => q[1] < o.y - .12 ? belly : Math.sin(q[2] * 13 + q[0] * 5) > .55 ? d : c; b.as(2).add(blob(3, .05, 2, 2, .3, .3, .52), T(0, o.y, 0), skin); let p = [0, o.y + .03, .35]; for (let k = 1; k <= 6; k++) { const q = [Math.sin(k * .6) * .05, o.y + .03 - (o.drop || .02) * k, .35 + k * .17]; b.rod(p, q, .2 * (1 - k * .13) + .02, .2 * (1 - k * .13), k % 2 ? c : d, 12); p = q; }
+    for (const x of X) for (const z of o.two ? [.05] : [-.3, .3]) { b.rod([x * .2, o.y - .1, z], [x * .22, .1, z - (o.two ? .1 : 0)], .12, .08, c, 12).add(blob(2, .02, 2, 1, .1, .06, .14), T(x * .22, .06, z - (o.two ? .16 : .05)), d); } };
+  const DG = [C(0x7fae3f), C(0x5fa0b8), C(0xc98a4a), C(0xb5669a)];
+  make('d-rex', 'Baby T-Rex', 1.5, [90, 140], 60, 3, 'He followed me home. Can I keep him?', b => { dino(b, DG[0], { y: .72, two: 1 }); b.rod([0, .85, -.35], [0, 1.15, -.55], .2, .17, DG[0], 14).add(blob(3, .03, 2, 2, .2, .18, .32), T(0, 1.25, -.72), DG[0]).add(rbox(.26, .07, .42, .03), mm(T(0, 1.06, -.78), RX(-.25)), vary(DG[0], .7)); b.as(0); eyes(b, .16, 1.35, -.72, .055); for (const x of X) { b.rod([x * .22, .78, -.4], [x * .26, .66, -.55], .05, .035, DG[0], 8); for (let k = 0; k < 5; k++) b.add(lathe([[.022, 0], [.003, -.07]], 6), T(x * .12, 1.13, -.68 - k * .07), WHITE); } });
+  make('d-long', 'Long-necked dinosaur', 2.3, [400, 700], 80, 3, 'How long is that neck?!', b => { dino(b, DG[1], { y: .72, drop: .06 }); let p = [0, .85, -.4]; for (let k = 1; k <= 7; k++) { const q = [0, .85 + k * .19, -.4 - Math.sin(k * .3) * .35]; b.as(2).rod(p, q, .17 - k * .012, .16 - k * .012, k % 2 ? DG[1] : vary(DG[1], .75), 12); p = q; } b.add(blob(3, .03, 2, 2, .13, .12, .22), T(0, p[1] + .05, p[2] - .12), DG[1]).as(0); eyes(b, .1, p[1] + .12, p[2] - .12, .042); });
+  make('d-trike', 'Triceratops', 1.7, [200, 350], 70, 3, 'Mind the pointy bits!', b => { dino(b, DG[2], { y: .62, drop: .05 }); b.as(2).add(blob(3, .02, 2, 1, .42, .4, .08), mm(T(0, .92, -.52), RX(-.35)), vary(DG[2], .7)).add(blob(3, .03, 2, 3, .22, .2, .32), T(0, .72, -.78), DG[2]); b.as(0); for (const x of X) b.rod([x * .13, .88, -.75], [x * .2, 1.12, -1.15], .05, .008, CREAM, 10); b.rod([0, .8, -1.0], [0, .97, -1.16], .045, .008, CREAM, 10); eyes(b, .19, .82, -.82, .045); });
+  make('d-steg', 'Stegosaurus', 1.7, [180, 300], 70, 2, 'Looks like a crisp packet.', b => { dino(b, DG[3], { y: .6, drop: .04 }); b.as(2).add(blob(3, .03, 2, 2, .13, .12, .22), T(0, .55, -.65), DG[3]).as(0); for (let k = 0; k < 8; k++) { const z = -.42 + k * .17, h = .34 - Math.abs(k - 3) * .045; b.add(blob(2, 0, 1, 1, .025, h * .6, h * .42), T((k % 2 - .5) * .1, .86 + h * .3 - Math.max(0, k - 4) * .08, z), k % 2 ? C(0xf08a18) : C(0xffc93d)); } eyes(b, .1, .62, -.72, .035); });
+  make('piano', 'Grand piano', 1.8, [300, 420], 90, 3, 'Anyone know Chopsticks?', b => { const k = C(0x15161a); box(b, 1.4, .26, 1.1, 0, .8, 0, k); b.add(rbox(1.35, .03, 1, .01), mm(T(-.2, 1.25, .1), RZ(.75)), k); box(b, 1.3, .05, .24, 0, .84, -.64, WHITE, .01); for (let i = 0; i < 18; i++) if (![2, 6, 9, 13, 16].includes(i)) box(b, .035, .05, .14, -.6 + i * .07, .88, -.6, k, .005); for (const p of [[-.6, -.4], [.6, -.4], [0, .4]]) b.rod([p[0], 0, p[1]], [p[0], .7, p[1]], .035, .06, k, 10); });
+  make('toilet', 'Toilet', .95, [18, 26], 25, 2, 'Still warm. Lovely.', b => { b.add(lathe([[.001, 0], [.15, 0], [.12, .15], [.22, .38], [.24, .42], [.19, .42], [.12, .28], [.001, .24]], 26), I(), WHITE).add(torus(.21, .032, 28, 8), mm(T(0, .43, -.01), RX(1.57)), C(0xd9dde0)); box(b, .46, .4, .18, 0, .62, .3, WHITE, .04); box(b, .5, .05, .21, 0, .84, .3, C(0xdfe3e5), .02); b.add(rbox(.4, .46, .03, .015), mm(T(0, .66, .16), RX(-.15)), C(0xe6e9ea)); b.rod([-.12, .75, .2], [-.2, .74, .19], .012, .012, STEEL, 8); });
+  make('cone', 'Traffic cone', .8, [3, 5], 8, 0, 'Every river has one.', b => { const o = C(0xff5a14); box(b, .5, .05, .5, 0, .025, 0, o, .02); b.add(lathe([[.2, .05], [.155, .22]], 24), I(), o).add(lathe([[.157, .22], [.115, .38]], 24), I(), WHITE).add(lathe([[.115, .38], [.08, .5]], 24), I(), o).add(lathe([[.082, .5], [.06, .6]], 24), I(), WHITE).add(lathe([[.06, .6], [.03, .72], [.001, .725]], 24), I(), o); });
+  make('gnome', 'Garden gnome', .85, [4, 8], 14, 1, "He's fishing for me!", b => { b.add(lathe([[.001, 0], [.2, 0], [.22, .15], [.16, .42], [.001, .45]], 22), I(), C(0x2f62b5)); ball(b, .14, 0, .52, 0, SKIN); b.add(blob(3, .06, 3, 2, .15, .2, .1), T(0, .4, -.09), WHITE).add(lathe([[.165, .58], [.1, .75], [.001, 1.0]], 22), I(), RED); ball(b, .035, 0, .53, -.14, C(0xe58a72)); eyes(b, .055, .575, -.115, .02); b.add(torus(.205, .022, 24, 6), mm(T(0, .2, 0), RX(1.57)), BLACK); for (const x of X) ball(b, .08, x * .1, .03, -.12, BLACK, .05, .13); });
+  make('telly', 'Old telly', 1, [12, 20], 18, 1, 'Only gets one channel.', b => { b.as(3); box(b, .9, .66, .5, 0, .45, 0, WOOD, .05); b.as(0); box(b, .6, .5, .04, -.1, .46, -.25, C(0x9fe0e8), .05); b.add(rbox(.5, .06, .045, .01), T(-.1, .5, -.255), WHITE, .6); for (const y of [.6, .45]) b.add(cyl(.05, .05, 14), mm(T(.32, y, -.24), RX(-1.57)), CREAM); for (const x of X) { b.rod([x * .05, .78, 0], [x * .35, 1.2, .05], .012, .008, STEEL, 6); b.rod([x * .3, .13, 0], [x * .36, 0, 0], .03, .02, WOOD_D, 8); } });
+  make('sofa', 'Leather sofa', 1.9, [50, 80], 45, 2, 'Found 40p down the back.', b => { const c = C(0x9c3b2a), d = vary(c, .8); b.as(4); box(b, 1.7, .3, .75, 0, .25, 0, d, .08); box(b, 1.7, .65, .24, 0, .58, .32, c, .1); for (const x of X) { box(b, .24, .5, .8, x * .82, .4, 0, c, .1); box(b, .66, .16, .56, x * .35, .46, -.08, c, .07); } });
+  make('banana', 'Enormous banana', 1.3, [2, 6], 12, 0, 'One of my five a day.', b => { const c = C(0xffd21f); let p = null; for (let k = 0; k <= 12; k++) { const a = -1.15 + k * .19, q = [Math.sin(a) * .7, -Math.cos(a) * .7 + .8, 0], r = .13 * Math.sin((k + 1.2) / 14.4 * Math.PI) + .02; if (p) b.rod(p.q, q, p.r, r, c, 10); p = { q, r }; } ball(b, .035, p.q[0], p.q[1] + .02, 0, C(0x4d3515), .06); });
+  make('pizza', 'Whole pizza', 1, [1, 2], 10, 0, 'Pineapple?! Throw it back.', b => { b.add(cyl(.5, .04, 34), I(), C(0xd79a4c)).add(torus(.48, .045, 36, 8), mm(T(0, .03, 0), RX(1.57)), C(0xb87432)).add(cyl(.45, .05, 32), I(), C(0xffcf57)); for (let k = 0; k < 11; k++) { const a = k * 2.4, d = .1 + k * .029; b.add(cyl(.065, .062, 14), T(Math.cos(a) * d, 0, Math.sin(a) * d), k % 3 ? C(0xc03520) : C(0xffee5a)); } });
+  make('bus', 'Double-decker bus', 2.6, [900, 1200], 150, 3, "I've waited ages for one of these.", b => { const r = C(0xcf1f1f), g = C(0x243642); box(b, .8, 1.5, 2.3, 0, .98, 0, r, .1); for (const x of X) for (const y of [.88, 1.42]) for (let k = 0; k < 5; k++) box(b, .03, .3, .36, x * .395, y, -.86 + k * .43, g, .01); for (const y of [.9, 1.42]) box(b, .64, .34, .03, 0, y, -1.145, g, .01); box(b, .5, .12, .04, 0, 1.16, -1.145, C(0xffd257), .01); for (const x of X) { for (const z of [-.7, .75]) b.add(cyl(.2, .14, 20), mm(T(x * .4 - .07, .22, z), RZ(-1.57)), BLACK); ball(b, .06, x * .28, .5, -1.15, C(0xfff3c0)); } });
+  make('guitar', 'Electric guitar', 1.3, [3, 5], 22, 1, 'This one goes out to Keith.', b => { const c = C(0x18a0a8); b.add(blob(3, 0, 1, 1, .24, .2, .045), T(0, .2, 0), c).add(blob(3, 0, 1, 1, .19, .17, .045), T(0, .45, 0), c); box(b, .16, .3, .02, 0, .32, -.045, WHITE, .01); b.as(3); box(b, .07, .75, .04, 0, .9, -.03, WOOD_D, .01); b.as(0); box(b, .12, .2, .04, 0, 1.36, -.03, c, .02); for (let k = -1; k <= 1; k++) b.rod([k * .018, .2, -.062], [k * .018, 1.36, -.056], .003, .003, WHITE, 4); for (const y of [.3, .42]) box(b, .12, .035, .03, 0, y, -.055, BLACK, .005); });
+  make('cactus', 'Cactus in a pot', 1, [4, 9], 12, 1, 'OW. Ow ow ow.', b => { const g = C(0x4c9a45); b.add(lathe([[.001, 0], [.16, 0], [.22, .26], [.25, .27], [.25, .33], [.001, .33]], 22), I(), C(0xc7683a)); b.rod([0, .3, 0], [0, .95, 0], .13, .12, g, 14).rod([.1, .55, 0], [.3, .58, 0], .07, .07, g, 12).rod([.3, .58, 0], [.3, .8, 0], .07, .06, g, 12).rod([-.1, .45, 0], [-.27, .48, 0], .06, .06, g, 12).rod([-.27, .48, 0], [-.27, .66, 0], .06, .05, g, 12); ball(b, .07, 0, 1.08, 0, C(0xff6aa8), .05); });
+  make('snowman', 'Confused snowman', 1.4, [30, 50], 26, 1, "He won't last long here.", b => { ball(b, .36, 0, .32, 0, WHITE); ball(b, .27, 0, .84, 0, WHITE); ball(b, .2, 0, 1.24, 0, WHITE); b.rod([0, 1.24, -.18], [0, 1.22, -.42], .035, .005, C(0xff7a1a), 10); for (const x of X) { ball(b, .025, x * .07, 1.31, -.18, BLACK); b.as(3).rod([x * .24, .9, 0], [x * .6, 1.1, -.05], .02, .012, WOOD_D, 6).as(0); } for (const y of [.75, .88]) ball(b, .025, 0, y, -.26, BLACK); tube(b, .24, .03, 0, 1.4, 0, BLACK); tube(b, .15, .24, 0, 1.42, 0, BLACK); b.add(torus(.2, .045, 24, 8), mm(T(0, 1.06, 0), RX(1.57)), RED); });
+  make('ufo', 'Tiny UFO', 1.7, [60, 90], 100, 3, 'Take me to your cooler.', b => { b.as(5).add(lathe([[.001, -.08], [.3, -.07], [.72, .04], [.74, .07], [.35, .2], [.001, .22]], 40), I(), C(0xaab4bd)).as(0); ball(b, .3, 0, .2, 0, C(0x8fe8d8), .28); ball(b, .1, 0, .34, -.17, C(0x67d34a), .13); eyes(b, .05, .37, -.27, .035); for (let k = 0; k < 10; k++) { const a = k * .628; b.add(blob(2, 0, 1, 1, .045), T(Math.cos(a) * .6, .1, Math.sin(a) * .6), k % 2 ? C(0xffd257) : C(0xff5fae), .8); } });
+  make('moai', 'Easter Island head', 1.6, [500, 800], 75, 3, 'He looks like my uncle.', b => { b.as(2); const c = STONE; b.add(blob(4, .05, 2, 5, .3, .62, .3), T(0, .62, 0), c); box(b, .5, .12, .2, 0, .92, -.22, c, .05); box(b, .13, .36, .2, 0, .72, -.32, c, .05); box(b, .3, .07, .12, 0, .42, -.28, vary(c, .8), .03); box(b, .42, .2, .2, 0, .24, -.18, c, .08); for (const x of X) { box(b, .07, .42, .16, x * .3, .72, .02, c, .03); ball(b, .06, x * .14, .83, -.27, vary(c, .35), .04); } });
+  make('hotdog', 'Foot-long hot dog', 1.2, [1, 2], 9, 0, 'Bit soggy, still good.', b => { for (const x of X) b.rod([x * .1, .1, -.45], [x * .1, .1, .45], .13, .13, C(0xd99a50), 14); b.rod([0, .2, -.6], [0, .2, .6], .095, .095, C(0xa83a22), 14); let p = null; for (let k = 0; k <= 16; k++) { const q = [Math.sin(k * 1.6) * .05, .295, -.5 + k * .0625]; if (p) b.rod(p, q, .018, .018, C(0xffc91f), 6); p = q; } });
+  make('phonebox', 'Red phone box', 2, [250, 400], 65, 3, "It's for you, Keith.", b => { const r = C(0xcc1c1c); box(b, .78, .1, .78, 0, .05, 0, vary(r, .6)); box(b, .62, 1.7, .62, 0, .95, 0, C(0xbfdde2), .01); for (const x of X) for (const z of X) box(b, .11, 1.8, .11, x * .31, .98, z * .31, r, .01); for (let k = 0; k < 8; k++) box(b, .68, .03, .68, 0, .25 + k * .21, 0, r, .005); box(b, .76, .2, .76, 0, 1.92, 0, r); box(b, .5, .1, .78, 0, 1.92, 0, WHITE, .01); ball(b, .38, 0, 2.0, 0, r, .14); });
+  make('gduck', 'Giant rubber duck', 1.4, [5, 9], 20, 1, 'My hero is bigger than I remember.', b => { const y = C(0xffd21f); b.add(blob(4, .02, 1, 1, .4, .32, .52), T(0, .32, 0), y).add(blob(3, .02, 1, 1, .12, .14, .2), T(0, .5, .48), y); for (const x of X) b.add(blob(3, .02, 1, 1, .1, .17, .3), T(x * .37, .36, .08), vary(y, .85)); ball(b, .28, 0, .82, -.24, y); b.add(rbox(.24, .07, .22, .03), T(0, .78, -.54), C(0xff7a1a)); eyes(b, .13, .92, -.44, .05); });
+  make('disco', 'Disco ball', .9, [6, 10], 30, 1, 'Saturday night, sorted.', b => { b.as(5); ball(b, .38, 0, .4, 0, C(0x8d99a6)); b.as(0); for (let j = 1; j < 10; j++) { const a = j / 10 * Math.PI, n = Math.round(22 * Math.sin(a)) || 1; for (let k = 0; k < n; k++) { const c = k / n * TAU + j; b.add(rbox(.075, .075, .02, .004), mm(T(Math.sin(a) * Math.cos(c) * .385, .4 + Math.cos(a) * .385, Math.sin(a) * Math.sin(c) * .385), RY(Math.PI / 2 - c), RX(a - Math.PI / 2)), [C(0xdfe8f0), C(0x9fc9ff), C(0xffb6e6), C(0xfff0a8)][(k * 7 + j * 3) % 4], (k * 5 + j) % 6 ? 0 : .5); } } b.rod([0, .78, 0], [0, .95, 0], .02, .02, STEEL, 8); });
+  make('rocket', 'Space rocket', 2, [300, 600], 110, 3, 'Houston, I have a bite.', b => { b.add(lathe([[.001, .2], [.2, .2], [.27, .6], [.26, 1.1], [.16, 1.5]], 28), I(), WHITE).add(lathe([[.163, 1.5], [.08, 1.72], [.001, 1.85]], 28), I(), RED).add(lathe([[.13, .2], [.19, .05], [.001, .08]], 20), I(), DARK); for (let k = 0; k < 3; k++) b.add(rbox(.05, .55, .34, .02), mm(RY(k * 2.094), T(0, .35, .33), RX(.35)), RED); b.add(torus(.1, .025, 22, 8), T(0, 1.05, -.255), STEEL); ball(b, .09, 0, 1.05, -.235, C(0x4fb6e8), .09, .035); });
+  make('washer', 'Washing machine', 1.1, [55, 75], 24, 2, "There's my other sock!", b => { box(b, .7, .95, .65, 0, .5, 0, WHITE, .04); box(b, .66, .15, .02, 0, .87, -.33, C(0xcfd6da), .01); b.add(torus(.22, .035, 28, 8), T(0, .45, -.33), STEEL); ball(b, .2, 0, .45, -.31, C(0x3d6f8c), .2, .05); b.add(cyl(.05, .04, 14), mm(T(.22, .87, -.33), RX(-1.57)), DARK); box(b, .2, .06, .03, -.18, .87, -.335, C(0x2ddf8a), .01); });
+  return THINGS;
+}
+
+// ---------- the sky is falling ----------
+let drops = [], dropT = 0, evT = 6, ev = '', evLeft = 0, headK = 1;
+const EVENTS = [['Big head!', 'Mind the doorframes', 9], ['Raining ducks!', 'Quack', 5], ['Low gravity!', 'Everything is floating', 8], ['River disco!', 'Dance, Wurz', 9], ['Fish trampoline!', 'Up they go', 1], ['Dino dash!', "He's late for something", 6]];
+function banner(a, b, t = 2) { banT = t; $('banA').textContent = a; $('banB').textContent = b; }
+function dropIn(sp, x, z, y = rnd(11, 15)) { drops.push({ sp, p: [x, y, z], v: [rnd(-.5, .5), -1.5, rnd(-.5, .5)], r: [rnd(0, 6), rnd(0, 6)], w: [rnd(-5, 5), rnd(-4, 4)], hit: 0, rest: 0 }); }
+const wetAt = (x, z) => !onJetty(x, z) && !onPad(x, z) && slabY(x, z) < -1 && z < zNear(x) - .15 && z > zFar(x) + .3;
+function chaosStep(dt) {
+  headK = damp(headK, G.rnd && ev === 'Big head!' ? 2.3 : 1, 5, dt); if (!G.rnd) { ev = ''; return; } const L = things();
+  if ((evLeft -= dt) <= 0) ev = ''; if ((evT -= dt) <= 0 && ['idle', 'wait', 'nibble'].includes(st)) { const e = pick(EVENTS); ev = e[0]; evLeft = e[2]; evT = e[2] + rnd(6, 11); banner(...e); jingle([392, 523, 440, 659]); if (ev === 'Fish trampoline!') for (const f of fish) if (f.mood === 'swim') jump(f); if (ev === 'Dino dash!') { const d = Math.random() < .5 ? -1 : 1; rex = { x: WP[0] - d * 34, d, ph: 0, v: 9, open: .6, look: 0, roar: 0, done: true, fast: true }; } }
+  if ((dropT -= dt) <= 0 && drops.length < 16) { const rain = ev === 'Raining ducks!', q = Math.random(); dropT = rain ? .16 : rnd(.55, 1.4); const sp = rain ? L.find(o => o.id === 'gduck') : pick(L); if (q < .05 && !sw && st !== 'walk') dropIn(sp, WP[0], WP[2]); else if (q < .24) dropIn(sp, WP[0] + rnd(1.4, 7) * (q < .15 ? -1 : 1), WP[2] + rnd(1, 7)); else dropIn(sp, WP[0] + rnd(-12, 12), WP[2] - rnd(3, 19)); }
+  const g = ev === 'Low gravity!' ? 1.6 : 9.8;
+  for (const o of drops) {
+    if (o.rest) { o.rest -= dt; continue; } o.v[1] -= g * dt; if (g < 5) o.v[1] = Math.max(o.v[1], -2.2); o.p = V.mad(o.p, o.v, dt); o.r = [o.r[0] + o.w[0] * dt, o.r[1] + o.w[1] * dt]; const [x, y, z] = o.p, half = o.sp.h * o.sp.len * .5;
+    if (!o.hit && !sw && st !== 'walk' && st !== 'caught' && Math.hypot(x - WP[0], z - WP[2]) < .5 && y - half < WP[1] + 1.85) { o.hit = 1; o.v = [rnd(1.6, 2.6) * (Math.random() < .5 ? -1 : 1), 3.4, rnd(-1.5, .5)]; PO.crouch.v += 2.6; talk(pick(['Ow! ', 'Oof! ', 'My head! ']) + o.sp.n + '!', 2); tone(.3, 260, 90, .18, 'square'); tone(.12, 1400, 1900, .3, 'sine', .1); if (!calm) shake = Math.max(shake, .5); }
+    else if (wetAt(x, z)) { if (y < 0) { o.gone = true; const k = clamp(o.sp.len * 2.2, 1, 5); splash(x, z, k); hiss(.1 + k * .05, 1300, .5); if (fish.length < 24) { const f = spawn(o.sp, true); f.x = x; f.z = clamp(z, zFar(x) + 1.7, z0() + .6); } } }
+    else { const fy = Math.max(onJetty(x, z) ? DECK : floorY(x, z), groundY(x, z)); if (y - half < fy && o.v[1] < 0) { o.p[1] = fy + half; if (o.hit++ > 1 || o.v[1] > -2.5) { o.rest = 5; o.r[1] = 0; } else { o.v = [o.v[0] * .5 + rnd(-.5, .5), -o.v[1] * .32, o.v[2] * .5 + rnd(0, .6)]; o.w = o.w.map(v => v * .4); tone(.16, 130, 60, .14); hiss(.14, 500, .15); puff([x, fy + .05, z], 6, { sp: .9, up: 1, s: .07, c: [.62, .54, .42], a: .4, life: .6 }); } } }
+  }
+  drops = drops.filter(o => !o.gone && !(o.rest < 0) && o.p[1] > -3);
+}
+const drawThing = (b, sp, M) => b.add(sp.mesh, mm(M, S(sp.len)));
+function drawChaos(b) {
+  for (const o of drops) drawThing(b, o.sp, mm(T(...o.p), RY(o.r[0]), RX(o.rest ? 0 : o.r[1]), S(o.rest ? clamp(o.rest * 2, .01, 1) : 1)));
+  if (ev === 'River disco!' && THINGS) { const p = [WP[0] + .4, WP[1] + 3.1 + clamp(evLeft < 1 ? 3 - evLeft * 3 : 0, 0, 3), WP[2] - 1.6]; drawThing(b, THINGS.find(o => o.id === 'disco'), mm(T(...p), RY(time * 1.5))); }
+}
+function discoLights() { return ev !== 'River disco!' ? [] : [0, 1, 2, 3].map(k => { const a = time * 1.3 + k * 1.571, h = time * .35 + k * .25, c = [0, .33, .67].map(o => 2.2 + 2.2 * Math.cos((h + o) * TAU)); return { p: [WP[0] + Math.cos(a) * 2.6, WP[1] + 1.8, WP[2] + Math.sin(a) * 2.6], r: 5.5, c }; }); }
+function setRandom(on) { G.rnd = on; drops = []; ev = ''; evLeft = 0; evT = 5; dropT = .6; fish = fish.filter(f => f === hooked || f.sp.id === 'keith'); if (on) { things(); banner('Random mode!', 'Catch anything. Look up.', 2.4); jingle([392, 587, 440, 784, 523]); } else banT = 0; stock(); save(); }
+</script>
+
+<script>
 // Wurz goes fishing: the rules, the cameras and the menus.
 'use strict';
 const $ = i => document.getElementById(i), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], TAU = Math.PI * 2;
@@ -1075,9 +1148,9 @@ const GEAR = [
   { id: 'bands', n: 'Armbands', t: "He still can't swim, but he sinks slower.", p: [75] }];
 
 // ---------- save ----------
-const KEY = 'wurz-fishing-1', fresh = () => ({ coins: 0, haul: 0, best: 0, ink: [], spot: 0, gear: { line: 0, boots: 0, bait: 0, bands: 0 }, falls: 0, won: false, rd: 0, day: 0, stars: [], top: 0 });
+const KEY = 'wurz-fishing-1', fresh = () => ({ coins: 0, haul: 0, best: 0, ink: [], spot: 0, gear: { line: 0, boots: 0, bait: 0, bands: 0 }, falls: 0, won: false, rd: 0, day: 0, stars: [], top: 0, rnd: false, finds: [] });
 let G = fresh(), sound = true, chill = false;
-function load(d) { if (d && d.gear && Array.isArray(d.ink)) { G = { ...fresh(), ...d, gear: { ...fresh().gear, ...d.gear } }; if (!Array.isArray(G.stars)) G.stars = []; } }
+function load(d) { if (d && d.gear && Array.isArray(d.ink)) { G = { ...fresh(), ...d, gear: { ...fresh().gear, ...d.gear } }; if (!Array.isArray(G.stars)) G.stars = []; if (!Array.isArray(G.finds)) G.finds = []; } }
 try { load(JSON.parse(localStorage.getItem(KEY))); } catch { }
 const inkCols = () => G.ink.map(i => FISH.find(f => f.id === i)).filter(Boolean).map(f => ({ c: f.ink, eel: !!f.eel }));
 function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch { } hud(); }
@@ -1086,13 +1159,13 @@ const ROUNDS = [
   { n: 'Warm-up', spot: 0, t: 'Catch 2 fish', need: 2, casts: 5, tip: 'Any fish will do.', b: { t: 'Land on the target', n: 1, r: 5, f: (k, d) => k === 'land' && d } },
   { n: 'Lily Bay', spot: 1, t: 'Catch 3 fish', need: 3, casts: 5, tip: 'Watch for the slippery eel.', b: { t: 'Hit the target twice running', n: 2, r: 15, f: (k, d) => k === 'land' && (d || 'reset') } },
   { n: 'Shark!', spot: 0, t: 'Catch 3 fish', need: 3, casts: 6, shark: 1, tip: 'Cast well away from the fin. It steals fish off your line.', b: { t: 'Lose nothing to the shark', n: 1, r: 25, f: k => k === 'finish' && !RN.bites } },
-  { n: 'Heavyweights', spot: 2, t: 'Land 10 kg', need: 10, casts: 5, kg: 1, tip: 'Pike and golden carp are the big ones.', b: { t: 'Finish without falling in', n: 1, r: 25, f: k => k === 'finish' && !RN.falls } },
+  { n: 'Heavyweights', spot: 2, t: 'Land 10 kg', need: 10, casts: 5, kg: 1, shark: 1, tip: 'Pike and golden carp are the big ones.', b: { t: 'Finish without falling in', n: 1, r: 25, f: k => k === 'finish' && !RN.falls } },
   { n: 'Big Keith', spot: 2, t: 'Land Big Keith', need: 1, casts: 5, shark: 1, keith: 1, tip: 'He is enormous and he lives at Deep Rocks. Let go when he fights.', b: { t: 'Land him after a beer', n: 1, r: 40, f: (k, d) => k === 'catch' && d.id === 'keith' && drunk > .2 } }];
 const rd = () => ROUNDS[G.rd] || ROUNDS[0], castsFor = r => r.casts - Math.min(2, G.day) + (chill ? 3 : 0), many = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 let RN = { casts: 5, max: 5, prog: 0, bites: 0, falls: 0, gp: 0, bonus: false }, banT = 0, endGo = null;
 function did(k, d) { const g = rd().b; if (RN.bonus) return; const v = g.f(k, d); if (v === 'reset') RN.gp = 0; else if (v && ++RN.gp >= g.n) { RN.bonus = true; G.coins += g.r; if (k !== 'finish') { goalT = 3.5; goalS = g.t; } [784, 988, 1319].forEach((f, i) => tone(.14, f, f, .2, 'triangle', .35 + i * .09)); save(); } }
 const progress = () => rd().kg ? Math.min(rd().need, RN.prog).toFixed(1).replace('.0', '') + '/' + rd().need + ' kg' : rd().keith ? '' : RN.prog + '/' + rd().need;
-function startRound(k) { G.rd = clamp(k | 0, 0, ROUNDS.length - 1); const r = rd(), n = castsFor(r); RN = { casts: n, max: n, prog: 0, bites: 0, falls: 0, gp: 0, bonus: false }; G.spot = r.spot; sw = gull = miss = react = null; aim = yaw = -.3; aimR = 9; parts = []; gullT = Math.max(gullT, 12); place(); idle(); shark = r.shark ? newShark() : null; sayT = 0; banT = 3; $('banA').textContent = 'Round ' + (G.rd + 1); $('banB').textContent = r.t + ' with ' + many(n, 'cast'); jingle([523, 659, 784]); save(); }
+function startRound(k) { G.rd = clamp(k | 0, 0, ROUNDS.length - 1); const r = rd(), n = castsFor(r); RN = { casts: n, max: n, prog: 0, bites: 0, falls: 0, gp: 0, bonus: false }; G.spot = r.spot; sw = gull = miss = react = null; aim = yaw = -.3; aimR = 9; parts = []; gullT = Math.max(gullT, 12); drops = []; ev = ''; place(); idle(); shark = newShark(); sayT = 0; banT = 3; $('banA').textContent = 'Round ' + (G.rd + 1); $('banB').textContent = r.t + ' with ' + many(n, 'cast'); jingle([523, 659, 784]); save(); }
 function judge() { // is the round won or lost?
   const r = rd(); if (RN.prog >= r.need) {
     did('finish'); const spare = RN.max - r.need, one = r.kg || r.keith, s = RN.casts >= (one ? RN.max - 2 : spare - 1) ? 3 : RN.casts >= 1 ? 2 : 1; G.stars[G.rd] = s; const pay = s * 5 + (G.rd + 1) * 5; G.coins += pay; jingle([523, 659, 784, 1047, 1319]);
@@ -1137,7 +1210,7 @@ function spawn(sp, inside) {
 }
 function stock() {
   const w = spot().w, open = FISH.filter(f => w[f.id]), tot = open.reduce((a, f) => a + w[f.id], 0), first = !fish.length;
-  while (fish.filter(f => !f.sp.junk).length < (rd().keith ? 7 : 15)) { let r = Math.random() * tot, s = open[0]; for (const f of open) if ((r -= w[f.id]) < 0) { s = f; break; } spawn(s, first); }
+  while (fish.filter(f => !f.sp.junk).length < (rd().keith ? 7 : 15)) { if (G.rnd) { spawn(pick(things()), first); continue; } let r = Math.random() * tot, s = open[0]; for (const f of open) if ((r -= w[f.id]) < 0) { s = f; break; } spawn(s, first); }
   if (!fish.some(f => f.sp.junk)) fish.push({ sp: Math.random() < .7 ? JUNK[0] : JUNK[1], x: WP[0] + rnd(-7, 7), z: z0() - rnd(3, 15), h: rnd(0, 6), mood: 'junk', cool: 0, ph: 0 });
 }
 
@@ -1172,7 +1245,7 @@ surface.addEventListener('pointermove', e => {
   else if (st === 'idle' && drag.aim) aimAt(e.clientX, e.clientY); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (drag && drag.id !== e.pointerId) return; drag = null; walk.sx = walk.sz = 0; $('stick').hidden = true; up(); });
 surface.addEventListener('contextmenu', e => e.preventDefault()); surface.addEventListener('touchstart', e => e.cancelable && e.preventDefault(), { passive: false });
-addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space' && !modal && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (!e.repeat) down(); } if (e.code === 'KeyG' && !modal) shoo(); if (e.code === 'KeyB' && !e.repeat) beer(); if (e.code === 'KeyW' && !e.repeat && !modal && st === 'idle') setOff(); if (e.code === 'Escape') { if (['shop', 'ink', 'pause'].includes(modal)) show(null); else if (!modal) show('pause'); } });
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space' && !modal && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (!e.repeat) down(); } if (e.code === 'KeyG' && !modal) shoo(); if (e.code === 'KeyB' && !e.repeat) beer(); if (e.code === 'KeyW' && !e.repeat && !modal && st === 'idle') setOff(); if (e.code === 'Escape') { if (['shop', 'ink', 'pause', 'set'].includes(modal)) show(null); else if (!modal) show('pause'); } });
 addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'Space') up(); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; drag = null; walk.sx = walk.sz = 0; $('stick').hidden = true; if (st === 'charge') idle(); hold = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !modal) show('pause'); });
@@ -1196,16 +1269,17 @@ function jump(f) { if (!f.j) f.j = .001; }
 function idle() { set('idle'); gag = 0; bob = hooked = null; tension = power = 0; hold = false; }
 function scare(f) { if (!f) return; f.mood = 'swim'; f.cool = 6; f.v = 3.2; f.dir = toYaw(f.x, f.z) + rnd(-.8, .8); }
 function cast() { const r = 3.6 + clamp(power, 6, 100) * .222; bob = { a: yaw, r, x: 0, y: 0, z: 0, dip: 0 }; bob.from = rod().tip; RN.casts--; set('cast'); hiss(.2, 3800, .3); }
-function strike() { const f = hooked; set('reel'); tension = 25; surge = 0; surgeT = rnd(1.2, 2.4); f.mood = 'hooked'; bob.r = bob.r0 = distTo(f.x, f.z); bob.a = toYaw(f.x, f.z); splash(f.x, f.z, 1.2); tone(.14, 520, 540, .1, 'square'); tone(.14, 780, 800, .14, 'square', .08); talk(f.sp.id === 'keith' ? "IT'S KEITH!" : f.sp.junk ? 'Hang on...' : f.sp.s > 3 ? "She's a big one!" : 'Got one!'); }
+function strike() { const f = hooked; set('reel'); tension = 25; surge = 0; surgeT = rnd(1.2, 2.4); f.mood = 'hooked'; bob.r = bob.r0 = distTo(f.x, f.z); bob.a = toYaw(f.x, f.z); splash(f.x, f.z, 1.2); tone(.14, 520, 540, .1, 'square'); tone(.14, 780, 800, .14, 'square', .08); talk(f.sp.id === 'keith' ? "IT'S KEITH!" : f.sp.junk ? 'Hang on...' : f.sp.obj ? pick(['What on EARTH?', 'That is NOT a fish.', 'Is it... ticking?']) : f.sp.s > 3 ? "She's a big one!" : 'Got one!'); }
 function lose(msg) { scare(hooked); idle(); react = { k: 'gutted', t: 0 }; talk(msg); tone(.16, 320, 70, .4, 'sawtooth'); hud(); }
 function inkUp() { const old = inkArm; inkArm = armMeshes(inkCols()); drop(old); }
 function land() {
   const f = hooked, sp = f.sp, kg = rnd(...sp.kg); fish = fish.filter(x => x !== f); 
-  const first = !sp.junk && !G.ink.length, pay = Math.max(1, Math.round(sp.v * (.75 + .5 * (kg - sp.kg[0]) / (sp.kg[1] - sp.kg[0])))), isNew = !sp.junk && !G.ink.includes(sp.id);
+  const find = sp.obj && !G.finds.includes(sp.id); if (find) G.finds.push(sp.id);
+  const first = !sp.junk && !sp.obj && !G.ink.length, pay = Math.max(1, Math.round(sp.v * (.75 + .5 * (kg - sp.kg[0]) / (sp.kg[1] - sp.kg[0])))), isNew = !sp.junk && !sp.obj && !G.ink.includes(sp.id);
   if (isNew) { G.ink.push(sp.id); inkUp(); }
   RN.prog += sp.junk ? 0 : rd().kg ? kg : rd().keith ? +(sp.id === 'keith') : 1;
-  const bonus = first ? 30 : isNew ? 10 : 0; G.coins += pay + bonus; if (!sp.junk) G.haul += kg; G.best = Math.max(G.best, G.haul); got = sp; did('catch', sp); splash(...[polar(yaw, 2)].flatMap(p => [p[0], p[2]]), 1.6); bob = hooked = null; set('caught');
-  $('cName').textContent = sp.n; $('cInfo').textContent = kg.toFixed(1) + ' kg, +' + plural(pay); $('cNew').hidden = !isNew; $('cNew').textContent = first ? 'First catch! +30 bonus and a new tattoo' : 'New tattoo! +10 bonus'; nudge = first ? 1 : 0;
+  const bonus = first ? 30 : isNew ? 10 : 0; G.coins += pay + bonus; if (!sp.junk && !sp.obj) G.haul += kg; G.best = Math.max(G.best, G.haul); got = sp; did('catch', sp); splash(...[polar(yaw, 2)].flatMap(p => [p[0], p[2]]), 1.6); bob = hooked = null; set('caught');
+  $('cName').textContent = sp.n; $('cInfo').textContent = kg.toFixed(1) + ' kg, +' + plural(pay); $('cNew').hidden = !isNew && !find; $('cNew').textContent = find ? 'New random find! ' + G.finds.length + ' of ' + THINGS.length : first ? 'First catch! +30 bonus and a new tattoo' : 'New tattoo! +10 bonus'; nudge = first ? 1 : 0;
   talk(sp.id === 'boot' ? 'Not even my size.' : sp.id === 'trolley' ? "There's a quid in that!" : 'Oh yeah!', 3); jingle(sp.junk ? [300, 240] : isNew ? [523, 659, 784, 1047, 1319] : [523, 659, 784]); save();
 }
 function fall(why) { if (st === 'charge') RN.casts--; RN.falls++; scare(hooked); hooked = bob = null; hold = false; tension = 0; G.falls++; did('fall'); const p = polar(yaw, 3.3); sw = { x: p[0], z: Math.min(p[2], WP[2] - 2.35), s: 0, v: 0, air: 100, wave: 2.6, duck: 0 }; sw.x0 = sw.x; set('fall'); talk(why, 1.6); tone(.25, 700, 120, .7, 'triangle'); save(); }
@@ -1217,7 +1291,7 @@ function step(dt) {
   tt += dt; sayT -= dt; goalT -= dt; if (react && (react.t += dt) > 1.1) react = null; stock();
   if (canAim()) { aim = clamp(aim - ((keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0)) * dt * .9, -.8, .8); if (st === 'idle') aimR = clamp(aimR + ((keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0)) * dt * 9, 5.5, 24); yaw = damp(yaw, aim + Math.sin(time * 1.9) * .022 * drunk, 7, dt); } else if (st === 'reel' && hooked) yaw = damp(yaw, toYaw(hooked.x, hooked.z), 5, dt);
   if (rd().keith && G.spot === 2 && !fish.some(f => f.sp.id === 'keith') && ['idle', 'wait'].includes(st) && Math.random() < dt / 1.5) spawn(FISH[7], true);
-  banT -= dt; beerStep(dt); rexStep(dt);
+  banT -= dt; beerStep(dt); rexStep(dt); chaosStep(dt);
   for (const f of fish) {
     f.cool -= dt; f.sw = (f.sw ?? f.ph) + dt * (f.mood === 'hooked' ? surge ? 25 : 13 : 2.5 + (f.v || 0) * 7); if (f.j && (f.j += dt) > .75) { f.j = 0; splash(f.x, f.z, 1 + f.sp.len); hiss(.18, 1500, .3); } if (f.mood !== 'swim') continue;
     f.v = damp(f.v, f.sp.id === 'keith' ? .4 : .34, .8, dt); if ((f.turn -= dt) < 0) { f.turn = rnd(1.2, 3.6); f.dir += rnd(-.9, .9); f.v = Math.max(f.v, rnd(.7, 1.5)); } // a kick of the tail, then a glide
@@ -1235,7 +1309,8 @@ function step(dt) {
     if (p === 1) {
       bob.y = 0; miss = null; splash(bob.x, bob.z, 1.3); tone(.3, 420, 140, .16); set('wait'); const g = polar(aim, aimR), bonk = fish.find(f => !f.sp.junk && f.cool <= 0 && Math.hypot(f.x - bob.x, f.z - bob.z) < .5); bob.hit = Math.hypot(g[0] - bob.x, g[2] - bob.z) < .9;
       if (bob.hit) { react = { k: 'yes', t: 0 }; talk(pick(['Bang on!', 'Right on the money.', 'Look at that!']), 1.6); tone(.14, 880, 1320, .16, 'triangle', .08); } if (bonk) { jump(bonk); talk('Sorry, mate!', 1.6); } did('land', bob.hit);
-      if (shark && shark.cool <= 2 && Math.hypot(shark.x - bob.x, shark.z - bob.z) < 1.3) { chomp(bob.x, bob.z); return chill ? lose('I hooked the SHARK!') : fall('I hooked the SHAAARK!'); } } }
+      if (shark && !rd().shark) { if (Math.hypot(shark.x - bob.x, shark.z - bob.z) < 1.3) { shark.goal = [shark.x + 9 * (shark.x < WP[0] ? -1 : 1), WP[2] - 20]; shark.v = 4; talk('Sorry, Mr Shark!', 2); } }
+      else if (shark && shark.cool <= 2 && Math.hypot(shark.x - bob.x, shark.z - bob.z) < 1.3) { chomp(bob.x, bob.z); return chill ? lose('I hooked the SHARK!') : fall('I hooked the SHAAARK!'); } } }
   else if (st === 'wait') {
     if (hold) { bob.r -= 2.6 * dt; bob.a += clamp(yaw - bob.a, -.3 * dt, .3 * dt); if ((time * 9 | 0) !== ((time - dt) * 9 | 0)) { tone(.03, 1500, 1400, .02, 'square'); ripple(bob.x, bob.z, .25); } }
     const p = polar(bob.a, bob.r); bob.x = p[0]; bob.z = p[2];
@@ -1259,7 +1334,7 @@ function step(dt) {
     if (bob.r <= 2.5) return land();
     if (tension >= 100) { if (s >= 3 && !chill) { if (Math.random() < G.gear.boots * .25) { tension = 62; talk('Boots held!'); tone(.2, 330, 300, .2); } else return fall(f.sp.id === 'keith' ? 'KEITH NOOO' : "It's got meee"); } else return lose('Line snapped!'); }
   } else if (st === 'caught') {
-    if (tt > 1.5 && !gag) { gag = 1; const q = QUIP[got.id]; if (q) talk(q, 3); if (got.id === 'perch' || got.id === 'trout') { hiss(.35, 2600, .12); tone(.2, 300, 120, .1, 'square'); } if (got.id === 'gold') jingle([1568, 2093, 2637]); if (got.id === 'keith') shake = .5; }
+    if (tt > 1.5 && !gag) { gag = 1; const q = QUIP[got.id] || got.q; if (q) talk(q, 3); if (got.id === 'perch' || got.id === 'trout') { hiss(.35, 2600, .12); tone(.2, 300, 120, .1, 'square'); } if (got.id === 'gold') jingle([1568, 2093, 2637]); if (got.id === 'keith') shake = .5; }
     if (gag && tt < 2.6 && Math.random() < dt * 40) { const M = mm(T(...WP), RY(-.12)); if (got.id === 'minnow') { const a = xf(M, [.3, 1.62, -.4]), h = xf(M, [0, 1.72, -.16]); parts.push({ p: a, v: V.sub(h, a).map((v, i) => v * 3 + (i === 1 ? .9 : 0) + rnd(-.12, .12)), g: 5, s: .022, c: [.75, .92, 1], a: .95, t: 0, life: .42 }); }
       else if (got.id === 'gold') parts.push({ p: xf(M, [rnd(-.5, .5), rnd(.95, 1.4), -.6]), v: [0, .35, 0], g: 0, s: .03, c: [1, .85, .3], a: 1, t: 0, life: .7 }); }
     if (tt > 6) idle(); }
@@ -1288,7 +1363,7 @@ function shot() { // where the camera wants to be: [eye, target, field of view]
   const tall = canvas.clientHeight > canvas.clientWidth, a = yaw * .75, rot = p => xf(mm(T(WP[0], 0, WP[2]), RY(a)), p);
   if (modal === 'title') return tall ? [[1.0, 1.9, -6.6], [.05, .75, -2.55], .8] : [[1.1, 2.0, -5.6], [-.95, 1.62, -2.55], .72];
   if (sw) return st === 'sink' ? [[sw.x + .8, 1.7 + tt * .25, sw.z - 3.4], [sw.x, .3 + tt * .2, sw.z], .9] : st === 'fall' ? [[sw.x + 2.6, 2.2, sw.z - 3.4], [sw.x * .5, .9, (sw.z + WP[2]) / 2], .95] : [[sw.x + .5, 1.15, sw.z - 2.9], [sw.x + .25, .25, sw.z], .95];
-  if (st === 'caught') { const big = got.len > 2; return [[WP[0] + .55, WP[1] + 1.53, WP[2] - (big ? 4.85 : 2.8)], [WP[0] + (tall || big ? 0 : -.35), WP[1] + 1.43, WP[2]], .85]; }
+  if (st === 'caught') { if (got.obj) { const t = got.h * got.len, d = 3 + Math.max(t * 1.5, got.len * (tall ? 1.4 : 1)); return [[WP[0] + .55, WP[1] + 1.7 + t * .2, WP[2] - d], [WP[0] + (tall ? 0 : -.35), WP[1] + (tall ? 1.3 : 1.2) + t * .45, WP[2]], .85]; } const big = got.len > 2; return [[WP[0] + .55, WP[1] + 1.53, WP[2] - (big ? 4.85 : 2.8)], [WP[0] + (tall || big ? 0 : -.35), WP[1] + 1.43, WP[2]], .85]; }
   if (st === 'drink') { const a = yaw - .62; return [[WP[0] - Math.sin(a) * 2.5, WP[1] + 1.62, WP[2] - Math.cos(a) * 2.5], [WP[0], WP[1] + 1.38, WP[2]], tall ? .8 : .72]; }
   if (st === 'walk') return tall ? [[walk.x + .3, 4.6, walk.z + 7], [walk.x, .9, walk.z - 2], .95] : [[walk.x + .3, 3.9, walk.z + 6.2], [walk.x, 1.1, walk.z - 2], .95];
   if (st === 'reel') return [rot([1.15, 3.2, 5.2]), rot([.45, .5, -Math.max(5, bob.r * .6)]), .95];
@@ -1303,15 +1378,15 @@ function draw(dt) {
   const b = F.scene; b.clear(); F.ghost.clear(); F.time = time;
   b.add(jettyMesh, I()); b.add(padsMesh, I()); { const [x, z] = spot().bucket, y = SPOTS[G.spot].y; b.add(bucketMesh, T(x, y, z)); if (G.haul > 0) drawFish(b, FISH[1], mm(T(x + .05, y + .38, z), RX(1.2)), 0); if (G.haul > 4) drawFish(b, FISH[2], mm(T(x - .06, y + .36, z + .04), RY(2), RX(1.1)), 0); }
   const fy = groundY(-5.5, 8); b.add(fireM, T(-5.5, fy, 8)); for (const q of [0, 1, 2]) b.add(flameM, mm(T(-5.5 + (q - 1) * .1, fy + .08, 8), RY(time * (2 + q)), S(.8, .8 + Math.sin(time * 9 + q * 2) * .22, .8))); b.add(tentM, mm(T(-8.6, groundY(-8.6, 10), 10), RY(2.3), S(1.25)));
-  for (const f of fish) { const near = f === hooked; if (f.sp.junk) b.add(f.sp.mesh, mm(T(f.x, near && st === 'reel' ? -.1 : -.35, f.z), RY(f.h), RX(.4))); else drawFish(b, f.sp, mm(T(f.x, near && st === 'reel' ? -.03 - f.sp.len * .02 + (surge ? Math.abs(Math.sin(time * 9)) * .2 : 0) + leap(f) : -.2 - f.sp.len * .06 + leap(f) * 1.1, f.z), RY(f.h), RX(f.j ? .9 - f.j / .75 * 1.8 : 0), RY(near && surge ? Math.sin(time * 13) * .3 : 0), RZ(near && surge ? Math.sin(time * 16) * .5 : f.roll || 0)), f.sw ?? 0, near && st === 'reel' ? surge ? 1.8 : 1.1 : .4 + (f.v || 0) * .55); }
-  drawShark(b); drawRex(b); { const [x, z] = spot().bucket, y = SPOTS[G.spot].y; for (let k = 0; k < Math.min(6, empties); k++) b.add(beerMesh, T(x - .12 + k % 2 * .13, y + .1, z + .3 + (k >> 1) * .12)); }
+  for (const f of fish) { const near = f === hooked; if (f.sp.obj) drawThing(b, f.sp, mm(T(f.x, (near && st === 'reel' ? .1 : -.02) + wave(f.x, f.z) * 1.5 + leap(f) * 1.2 - f.sp.h * f.sp.len * .12, f.z), RY(f.h), RZ(Math.sin(time * 1.4 + f.ph) * .12 + (near && surge ? Math.sin(time * 16) * .4 : 0)), RX(Math.sin(time * 1.1 + f.ph * 2) * .1 + (f.j ? f.j * 8.4 : 0)))); else if (f.sp.junk) b.add(f.sp.mesh, mm(T(f.x, near && st === 'reel' ? -.1 : -.35, f.z), RY(f.h), RX(.4))); else drawFish(b, f.sp, mm(T(f.x, near && st === 'reel' ? -.03 - f.sp.len * .02 + (surge ? Math.abs(Math.sin(time * 9)) * .2 : 0) + leap(f) : -.2 - f.sp.len * .06 + leap(f) * 1.1, f.z), RY(f.h), RX(f.j ? .9 - f.j / .75 * 1.8 : 0), RY(near && surge ? Math.sin(time * 13) * .3 : 0), RZ(near && surge ? Math.sin(time * 16) * .5 : f.roll || 0)), f.sw ?? 0, near && st === 'reel' ? surge ? 1.8 : 1.1 : .4 + (f.v || 0) * .55); }
+  drawShark(b); drawRex(b); drawChaos(b); { const [x, z] = spot().bucket, y = SPOTS[G.spot].y; for (let k = 0; k < Math.min(6, empties); k++) b.add(beerMesh, T(x - .12 + k % 2 * .13, y + .1, z + .3 + (k >> 1) * .12)); }
   line(b, drawWurz(b));
   if (st === 'idle' && !modal || st === 'charge') { for (let r = 3.8 + time * .8 % 1.5; r < aimR - .8; r += 1.5) { const p = polar(yaw, r); b.add(markMesh, mm(T(p[0], .03, p[2]), S(.13))); } const p = polar(yaw, aimR); b.add(targetMesh, mm(T(p[0], .04, p[2]), S(1 + aimR * .02))); } // aim line and target
   if (st === 'charge') { const p = polar(yaw, 3.6 + power * .222); b.add(markMesh, mm(T(p[0], .05, p[2]), S(1 + Math.sin(time * 8) * .06))); }
   if (miss && (st === 'idle' || st === 'charge')) b.add(missMesh, mm(T(miss.x, Math.sin(time * 2) * .03, miss.z), RZ(Math.sin(time * 1.7) * .09)));
   if (gull) { const d = gull.gone ? gull.v : V.sub([spot().bucket[0], 1, spot().bucket[1]], gull.p), M = mm(T(...gull.p), RY(Math.atan2(-d[0], -d[2])), S(1.3)), w = Math.sin(time * 13) * .55; b.add(gullMesh, M); b.add(wingMesh, mm(M, RZ(w))); b.add(wingMesh, mm(M, RY(Math.PI), RZ(w))); }
   if (st === 'sink' && tt > 1.2) F.ghost.add(ghostMesh, mm(T(sw.x + Math.sin(time * 1.6) * .15, -.5 + (tt - 1.2) * .75, sw.z), RY(time * .6)), [1, 1, 1, .55]);
-  F.lights = [{ p: [-5.5, fy + .7, 8], r: 7, c: [2.4, 1.1, .35] }]; F.rings = rings;
+  F.lights = [{ p: [-5.5, fy + .7, 8], r: 7, c: [2.4, 1.1, .35] }, ...discoLights()]; F.rings = rings;
   F.parts = []; for (const p of parts) F.parts.push(...p.p, p.s, ...p.c, p.a * (1 - p.t / p.life)); render(F);
 }
 function project(p) { const v = xf(rigidInv(camM), p), t = 1 / Math.tan(F.fov / 2), w = canvas.clientWidth, h = canvas.clientHeight; return [(v[0] * t * h / w / -v[2] * .5 + .5) * w, (.5 - v[1] * t / -v[2] * .5) * h, v[2] < 0]; }
@@ -1325,7 +1400,7 @@ const ACT = { // the one big button always says what to do next
 function overlay() {
   const play = !modal, a = play && ACT[st]?.(), red = st === 'bite' || st === 'float' || st === 'charge' && power >= 100 || st === 'reel' && (surge || tension > 72);
   vis('act', !!a); if (a) { put('aMain', a[0]); put('aSub', a[1]); $('act').classList.toggle('red', !!red); $('act').classList.toggle('down', hold); $('aFill').style.transform = `scaleX(${st === 'charge' ? power / 100 : 0})`; }
-  vis('hud', modal !== 'title'); vis('bite', st === 'bite' && play); vis('card', st === 'caught' && play); vis('gull', !!gull && !gull.gone && play && ['idle', 'wait', 'nibble'].includes(st)); vis('side', st === 'idle' && play); { const on = play && banT > 0 && ['idle', 'charge'].includes(st); vis('banner', on); } for (const id of ['bShop', 'bInk']) vis(id, play && st === 'idle');
+  vis('hud', modal !== 'title'); vis('bite', st === 'bite' && play); vis('card', st === 'caught' && play); vis('gull', !!gull && !gull.gone && play && ['idle', 'wait', 'nibble'].includes(st)); vis('side', st === 'idle' && play); { const on = play && banT > 0 && (['idle', 'charge'].includes(st) || G.rnd && ['wait', 'nibble'].includes(st)); vis('banner', on); } for (const id of ['bShop', 'bInk']) vis(id, play && st === 'idle');
   { const won = goalT > 0, on = play && ['idle', 'wait', 'nibble', 'caught'].includes(st); vis('goal', on); if (on) { put('goalA', won ? 'Bonus done! +' + rd().b.r : 'Round ' + (G.rd + 1) + ' of 5, ' + many(RN.casts, 'cast') + ' left'); put('goalB', won ? goalS : rd().t + ' ' + progress()); $('goal').classList.toggle('won', won); } }
   { const on = play && !!miss && (st === 'idle' || st === 'charge'); vis('miss', on); if (on) { put('miss', miss.s); const p = project([miss.x, .75, miss.z]), w = $('miss').offsetWidth / 2 + 8; vis('miss', p[2] && p[0] > 0 && p[0] < innerWidth); $('miss').style.transform = `translate(${clamp(p[0], w, innerWidth - w)}px,${p[1]}px) translate(-50%,-100%)`; } }
   const reel = play && st === 'reel', air = play && st === 'float'; vis('meter', reel || air); vis('track', reel);
@@ -1353,8 +1428,11 @@ const hex = n => '#' + n.toString(16).padStart(6, '0');
 function ink() { $('list').innerHTML = FISH.map(f => { const y = G.ink.includes(f.id), at = SPOTS.filter(s => s.w[f.id]).map(s => s.n).join(' or ') || 'Deep Rocks'; return `<li class="${y ? '' : 'no'}"><svg viewBox="0 0 60 28" aria-hidden="true"><path d="${f.eel ? 'M57 12C48 4 42 22 32 15S14 6 3 17C14 12 20 27 32 21S46 14 57 16Z' : 'M56 14Q38 -4 16 12L4 3Q9 14 4 25L16 16Q38 32 56 14Z'}" ${y ? `fill="${f.eel ? '#4c6328' : hex(f.b)}"` : 'fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"'}/></svg><span>${y ? f.n : f.id === 'keith' ? 'Something huge' : 'Not caught yet'}<small>${at}</small></span></li>`; }).join(''); }
 const begin = c => { chill = c; audioOn(); show(null); startRound(G.rd); };
 $('bGo').onclick = () => begin(false); $('bChill').onclick = () => begin(true);
-$('bShop').onclick = () => { shop(); show('shop'); }; $('bInk').onclick = () => { ink(); show('ink'); }; for (const b of document.querySelectorAll('.back')) b.onclick = () => show(null); for (const i of ['shop', 'ink', 'pause']) $(i).onclick = e => { if (e.target === $(i)) show(null); }; // tapping outside closes it too
-$('bSnd').onclick = () => { sound = !sound; $('bSnd').setAttribute('aria-pressed', sound); $('bSnd').classList.toggle('mute', !sound); if (ac) sound ? ac.resume() : ac.suspend(); else audioOn(); canvas.focus({ preventScroll: true }); };
+$('bShop').onclick = () => { shop(); show('shop'); }; $('bInk').onclick = () => { ink(); show('ink'); }; for (const b of document.querySelectorAll('.back')) b.onclick = () => show(null); for (const i of ['shop', 'ink', 'pause', 'set']) $(i).onclick = e => { if (e.target === $(i)) show(null); }; // tapping outside closes it too
+function settings() { $('swSnd').setAttribute('aria-checked', sound); $('swRnd').setAttribute('aria-checked', !!G.rnd); $('bSet').classList.toggle('on', !!G.rnd); $('finds').textContent = G.finds.length ? ' Found so far: ' + G.finds.length + ' of 24.' : ''; }
+$('bSet').onclick = () => { settings(); show('set'); };
+$('swSnd').onclick = () => { sound = !sound; if (ac) sound ? ac.resume() : ac.suspend(); else audioOn(); settings(); };
+$('swRnd').onclick = () => { audioOn(); setRandom(!G.rnd); settings(); };
 $('bAgain').onclick = () => { show(null); const g = endGo; endGo = null; g?.(); }; $('bRedo').onclick = () => { show(null); startRound(G.rd); }; $('bBeer').onclick = () => { beer(); canvas.focus({ preventScroll: true }); };
 $('gull').onclick = shoo; $('goal').onclick = () => { if (st !== 'caught') show('pause'); }; $('bWalk').onclick = () => { audioOn(); setOff(); canvas.focus({ preventScroll: true }); }; SPOTS.forEach((s, k) => $('spot' + k).onclick = () => { walkTo(k); canvas.focus({ preventScroll: true }); });
 
@@ -1372,7 +1450,7 @@ function frame(now) {
 }
 if (touchy && !matchMedia('(any-pointer: fine)').matches) goLight();
 function place() { const s = spot(); WP[0] = s.x; WP[1] = s.y; WP[2] = s.z; fish = []; stock(); }
-function start(d) { if (d && d.G) { load(d.G); if (d.play) { chill = !!d.chill; show(null); startRound(G.rd); } } if (!SPOTS[G.spot]) G.spot = 0; if (modal !== 'title') place(); inkUp(); hud(); requestAnimationFrame(frame); }
+function start(d) { if (d && d.G) { load(d.G); if (d.play) { chill = !!d.chill; show(null); startRound(G.rd); } } if (!SPOTS[G.spot]) G.spot = 0; if (modal !== 'title') place(); inkUp(); hud(); settings(); requestAnimationFrame(frame); }
 start({});
 </script>
 
