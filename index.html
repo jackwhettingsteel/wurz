@@ -69,7 +69,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}button:disa
 <div class="over" id="shop" hidden><div><h2>Tackle shop</h2><p id="purse"></p><div id="items"></div><button class="go back">Back to the river</button></div></div>
 <div class="over" id="ink" hidden><div><h2>Wurz's tattoos</h2><p>Catch a species once and it's on his arm for life.</p><ul id="list"></ul><button class="go back">Back to the river</button></div></div>
 <div class="over" id="pause" hidden><div><h2 id="rdT"></h2><p id="rdP"></p><p id="rdB"></p><div class="row"><button class="go back">Keep fishing</button><button id="bRedo">Restart round</button></div></div></div>
-<div class="over" id="set" hidden><div><h2>Settings</h2><button class="sw" id="swRnd" role="switch" aria-checked="false"><span><b>Random mode</b>Catch dinosaurs, pianos, anything. Things fall out of the sky.<span id="finds"></span></span><i></i></button><button class="sw" id="swSnd" role="switch" aria-checked="true"><span><b>Sound</b></span><i></i></button><button class="go back">Back to the river</button></div></div>
+<div class="over" id="set" hidden><div><h2>Settings</h2><button class="sw" id="swRnd" role="switch" aria-checked="false"><span><b>Random mode</b>Catch dinosaurs, pianos, anything. Things fall out of the sky. Real fish sparkle and pay a bonus.<span id="finds"></span></span><i></i></button><button class="sw" id="swSnd" role="switch" aria-checked="true"><span><b>Sound</b></span><i></i></button><button class="go back">Back to the river</button></div></div>
 <div class="over" id="end" hidden><div><h2 id="endT"></h2><p id="stars" aria-hidden="true"></p><p id="endP"></p><button class="go" id="bAgain"></button></div></div>
 <script>
 // Small WebGL2 renderer: maths, geometry helpers, shaders, shadows. No dependencies.
@@ -947,13 +947,14 @@ function drawFish(b, sp, M, wag, amp = 1) {
 const SHL = [-.212, 1.348, .008], SHR = [.212, 1.348, .008];
 function drawWurz(b) {
   if (sw) {
+    if (st === 'eaten' || st === 'float') { const q = [lerp(sw.x0 + 11, sw.x0 + .75, sw.duck), (sw.z0 ??= sw.z) + .1]; b.add(duckMesh, mm(T(q[0], wave(...q) * 1.4 + .01, q[1]), RY(Math.PI / 2), RZ(Math.sin(time * 4) * .05), RX(Math.sin(time * 8) * .04), S(1.25))); if (Math.random() < .06) ripple(q[0], q[1], .3); }
+    if (st === 'eaten' && tt > .3) return null;
     const fly = st === 'fall', t = Math.min(tt, .8), p = t / .8, sink = st === 'sink', v0 = (-1.4 - WP[1] + 4.9 * .64) / .8;
-    const pos = fly ? [lerp(WP[0], sw.x, p), WP[1] + v0 * t - 4.9 * t * t, lerp(WP[2], sw.z, p)] : [sw.x, lerp(-1.42 - sw.s + Math.sin(time * 2.2) * .04, groundY(sw.x, sw.z), sw.up || 0), sw.z], tw = st === 'rescue', calmer = tw ? .3 : 1;
+    const pos = fly ? [lerp(WP[0], sw.x, p), WP[1] + v0 * t - 4.9 * t * t, lerp(WP[2], sw.z, p)] : [sw.x, lerp(-1.42 - sw.s + Math.sin(time * 2.2) * .04, groundY(sw.x, sw.z), sw.up || 0) + (st === 'eaten' ? tt * 1.6 : 0), sw.z], tw = st === 'rescue', calmer = tw ? .3 : 1;
     const M = mm(T(...pos), RY(fly ? yaw : tw ? sw.h || 0 : Math.sin(time * .9) * .3), ...(fly ? [T(0, 1, 0), RX(-p * p * 6.1), T(0, -1, 0)] : [T(0, 1.4, 0), RZ(Math.sin(time * 3) * .09 * calmer), RX(Math.sin(time * 1.7) * .08 * calmer + (sw.tilt || 0)), T(0, -1.4, 0)])), w = sink ? time * 1.6 : time * 11, k = sink ? .1 : .19 * calmer, q = sink ? time * 1.4 : time * 8;
     body(b, M, M, 'wow', [-1, 1].map(s => ({ p: [s * .15, .2 + Math.cos(q + s * 1.6) * .08, Math.sin(q + s * 1.6) * .32 + .06], yaw: -s * .2, pitch: -.6 })), Math.sin(time * 5) * (sink ? .1 : .25)); reach(b, M, SHL, [-.42, 1.72 + Math.sin(w) * k, -.16 + Math.cos(w) * k * .6], plainArm, [-1, -.6, 0], 0); reach(b, M, SHR, [.42, 1.72 - Math.sin(w) * k, -.16 - Math.cos(w) * k * .6], inkArm, [1, -.6, 0], 0);
     if (G.gear.bands) for (const s of [SHL, SHR]) b.add(bandMesh, mm(M, along(s, [s[0] * 1.9, s[1] + .02, -.08]), T(0, .13, 0)));
     if (tw) { const h = sw.h || 0, d = 1.25, x = sw.x + Math.sin(h) * d, z = sw.z + Math.cos(h) * d, D = mm(T(x, Math.max(wave(x, z) * 1.4 + .01, groundY(x, z)), z), RY(h + Math.PI), RZ(Math.sin(time * 9) * .06), RX(Math.sin(time * 11) * .05), S(1.25)); b.add(duckMesh, D); seg(b, xf(D, [0, .14, .3]), xf(M, [0, 1.46, -.13]), .009, ROPE); }
-    if (st === 'float') { const q = [lerp(sw.x + 11, sw.x + .75, sw.duck), sw.z + .1]; b.add(duckMesh, mm(T(q[0], wave(...q) * 1.4 + .01, q[1]), RY(Math.PI / 2), RZ(Math.sin(time * 4) * .05), RX(Math.sin(time * 8) * .04), S(1.25))); if (Math.random() < .06) ripple(q[0], q[1], .3); }
     return null;
   }
   if (st === 'walk') { gait(b); return null; }
@@ -1011,14 +1012,28 @@ SHARK.mesh = (() => {
 let shark = null;
 const newShark = () => ({ x: WP[0] + (Math.random() < .5 ? -12 : 12), z: WP[2] - 15, h: 0, v: 1.2, sw: 0, cool: 3, goal: null, warn: 0, j: 0 });
 function chomp(x, z) { shark.j = .001; shark.cool = 15; shark.goal = null; splash(x, z, 5); hiss(.6, 1200, .8); tone(.35, 90, 45, .5, 'sawtooth'); if (!calm) shake = Math.max(shake, .6); RN.bites++; }
+// he bites only if the duck is slow: a head kept above water always beats him
+function hunt(s, dt) {
+  if (sw.bite == null) sw.bite = !chill && Math.random() < .8 ? rnd(9.4, 12) : 99;
+  const left = sw.bite - tt, a = tt * .9, r = clamp(left * .4, 1.3, 2.9);
+  if (left < 3.6 && !sw.warned) { sw.warned = true; talk('DUCK! HURRY UP!', 2.4); [0, .4, .75, 1.05, 1.3, 1.5, 1.68].forEach((d, i) => tone(.34, i % 2 ? 69 : 62, i % 2 ? 68 : 61, .18, 'sawtooth', d)); }
+  if (left < .9 && Math.hypot(s.x - Math.sin(s.h) * 1.3 - sw.x, s.z - Math.cos(s.h) * 1.3 - sw.z) < .7 || left < -1.2) { eaten(s); return null; }
+  return left < .9 ? { g: [sw.x, sw.z], v: 4 } : { g: [sw.x + Math.cos(a) * r, sw.z - 1.6 + Math.sin(a) * r * .6], v: 2.4 };
+}
+function eaten(s) { if (Math.cos(s.h) > -.3) s.h = Math.PI - .5; s.x = sw.x + Math.sin(s.h) * 1.25; s.z = sw.z + Math.cos(s.h) * 1.25; set('eaten'); sayT = 0; chomp(sw.x, sw.z); tone(.3, 500, 90, .35, 'triangle'); }
+function eatenStep(dt) { // gulp, a lap of honour, a burp
+  const s = shark; if (tt > .8) { sw.x = damp(sw.x, s.x, 4, dt); sw.z = damp(sw.z, s.z, 4, dt); }
+  if (tt > 2 && !sw.burp) { sw.burp = true; const p = [s.x - Math.sin(s.h) * 1.6, .1, s.z - Math.cos(s.h) * 1.6]; tone(.4, 125, 48, .75, 'sawtooth'); hiss(.25, 350, .6); puff(p, 16, { sp: .6, up: 2.2, s: .1, life: 1.4 }); ripple(p[0], p[2], 1); talk('BUUURP.', 1.8); }
+  if (tt > 4) ending('Shark snack!', 'The duck was too slow. The shark kept his loose change, but he gets his gear and his tattoos back. Tap to keep his head up and the duck swims faster.', 'Try round ' + (G.rd + 1) + ' again', () => { G.coins = 0; startRound(G.rd); talk('It was dark in there.', 3); });
+}
 function sharkStep(dt) {
   const s = shark; if (!s) return; s.cool -= dt; s.warn -= dt; if (s.j && (s.j += dt) > .8) { s.j = 0; splash(s.x, s.z, 4); hiss(.4, 900, .5); }
   const tame = !rd().shark, prey = s.cool > 0 || tame ? null : st === 'reel' && hooked && !hooked.sp.junk && hooked.sp.id !== 'keith' ? { x: hooked.x, z: hooked.z, r: 8.5, v: 2.5, b: .95 } : st === 'wait' || st === 'nibble' ? { x: bob.x, z: bob.z, r: 4, v: 1.5, b: .8 } : null, near = prey && Math.hypot(prey.x - s.x, prey.z - s.z) < prey.r; let v = 1.25, g = s.goal;
   if (tame && !s.said && tt > 2.5 && banT <= 0 && sayT <= 0 && st === 'idle' && s.z > WP[2] - 19) { s.said = true; talk(G.rd ? "That fin is following me." : pick(['Is that... a fin?', 'Big fish, that one.', 'Nice doggy.']), 3); }
-  if (st === 'float' && sw && !tame) { const a = tt * .9; g = [sw.x + Math.cos(a) * 2.7, sw.z - 1.6 + Math.sin(a) * 1.6]; v = 2.4; } else if (st === 'rescue') { g = [s.x, zFar(s.x) + 4]; v = 3.4; }
+  const hunting = st === 'float' && sw && !tame; if (hunting) { const q = hunt(s, dt); if (!q) return; g = q.g; v = q.v; } else if (st === 'eaten') { g = [s.x + Math.sin(time * .5) * 3, s.z - 4]; v = tt < .8 ? .4 : 1.3; } else if (st === 'rescue') { g = [s.x, zFar(s.x) + 4]; v = 3.4; }
   else if (near) { g = [prey.x, prey.z]; v = prey.v; if (s.warn <= 0) { s.warn = 6; talk(st === 'reel' ? 'Shark! Reel it in!' : 'Shark! Get the bait out!', 1.8); [0, .28, .56, .74].forEach((d, i) => tone(.3, i % 2 ? 69 : 62, i % 2 ? 68 : 61, .2, 'sawtooth', d)); } if (Math.hypot(prey.x - s.x, prey.z - s.z) < prey.b) { const f = hooked, was = st; chomp(prey.x, prey.z); if (f) fish = fish.filter(q => q !== f); hooked = null; return lose(was === 'reel' ? 'That shark nicked my fish!' : 'Shark ate my bait!'); } }
   else if (!g || Math.hypot(g[0] - s.x, g[1] - s.z) < 1.5) g = s.goal = [WP[0] + rnd(-12, 12), WP[2] - rnd(tame ? 9 : 7, 21)];
-  s.v = damp(s.v, v, 2, dt); const e = wrap(Math.atan2(-(g[0] - s.x), -(g[1] - s.z)) - s.h); s.roll = damp(s.roll || 0, clamp(e, -1, 1) * .25, 3, dt); s.h += clamp(e, -1, 1) * dt * (near ? 3.2 : 1.5); s.x -= Math.sin(s.h) * s.v * dt; s.z = clamp(s.z - Math.cos(s.h) * s.v * dt, zFar(s.x) + 3, WP[2] - 4); s.sw += dt * (2.5 + s.v * 2.4); if (Math.random() < dt * s.v * 1.6) ripple(s.x, s.z, .22);
+  s.v = damp(s.v, v, 2, dt); const e = wrap(Math.atan2(-(g[0] - s.x), -(g[1] - s.z)) - s.h); s.roll = damp(s.roll || 0, clamp(e, -1, 1) * .25, 3, dt); s.h += clamp(e, -1, 1) * dt * (near || hunting ? 3.2 : 1.5); s.x -= Math.sin(s.h) * s.v * dt; s.z = clamp(s.z - Math.cos(s.h) * s.v * dt, zFar(s.x) + 3, WP[2] - (hunting || st === 'eaten' ? 3.2 : 4)); s.sw += dt * (2.5 + s.v * 2.4); if (Math.random() < dt * s.v * 1.6) ripple(s.x, s.z, .22);
 }
 function drawShark(b) { const s = shark; if (!s) return; const u = s.j / .8, up = s.j ? Math.sin(u * Math.PI) * 1.5 : 0; drawFish(b, SHARK, mm(T(s.x, -.36 + up + Math.sin(time * 1.3) * .03, s.z), RY(s.h), RX(s.j ? .8 - u * 1.7 : 0), RZ(s.roll || 0)), s.sw, .7); }
 
@@ -1119,6 +1134,7 @@ function chaosStep(dt) {
   headK = damp(headK, G.rnd && ev === 'Big head!' ? 2.3 : 1, 5, dt); if (!G.rnd) { ev = ''; return; } const L = things();
   if ((evLeft -= dt) <= 0) ev = ''; if ((evT -= dt) <= 0 && ['idle', 'wait', 'nibble'].includes(st)) { const e = pick(EVENTS); ev = e[0]; evLeft = e[2]; evT = e[2] + rnd(6, 11); banner(...e); jingle([392, 523, 440, 659]); if (ev === 'Fish trampoline!') for (const f of fish) if (f.mood === 'swim') jump(f); if (ev === 'Dino dash!') { const d = Math.random() < .5 ? -1 : 1; rex = { x: WP[0] - d * 34, d, ph: 0, v: 9, open: .6, look: 0, roar: 0, done: true, fast: true }; } }
   if ((dropT -= dt) <= 0 && drops.length < 16) { const rain = ev === 'Raining ducks!', q = Math.random(); dropT = rain ? .16 : rnd(.55, 1.4); const sp = rain ? L.find(o => o.id === 'gduck') : pick(L); if (q < .05 && !sw && st !== 'walk') dropIn(sp, WP[0], WP[2]); else if (q < .24) dropIn(sp, WP[0] + rnd(1.4, 7) * (q < .15 ? -1 : 1), WP[2] + rnd(1, 7)); else dropIn(sp, WP[0] + rnd(-12, 12), WP[2] - rnd(3, 19)); }
+  for (const f of fish) if (realFish(f) && Math.random() < dt * 16) puff([f.x + rnd(-.5, .5), .08, f.z + rnd(-.5, .5)], 1, { sp: .1, up: 1.7, g: 1.6, s: .085, c: [1.6, 1.15, .2], a: 1, life: 1.1 });
   const g = ev === 'Low gravity!' ? 1.6 : 9.8;
   for (const o of drops) {
     if (o.rest) { o.rest -= dt; continue; } o.v[1] -= g * dt; if (g < 5) o.v[1] = Math.max(o.v[1], -2.2); o.p = V.mad(o.p, o.v, dt); o.r = [o.r[0] + o.w[0] * dt, o.r[1] + o.w[1] * dt]; const [x, y, z] = o.p, half = o.sp.h * o.sp.len * .5;
@@ -1208,9 +1224,10 @@ function spawn(sp, inside) {
   const side = Math.random() < .5 ? -1 : 1, f = { sp, x: WP[0] + (inside ? rnd(-13, 13) : side * 19), z: z0() - rnd(...sp.d) * 21, h: 0, hx: 0, hz: 0, v: rnd(.4, .9), mood: 'swim', cool: 0, ph: rnd(0, 9), turn: 0 };
   f.dir = inside ? rnd(0, TAU) : side < 0 ? -Math.PI / 2 : Math.PI / 2; f.h = f.dir; fish.push(f); return f;
 }
+const realFish = f => !f.sp.junk && !f.sp.obj && f.sp.id !== 'keith';
 function stock() {
   const w = spot().w, open = FISH.filter(f => w[f.id]), tot = open.reduce((a, f) => a + w[f.id], 0), first = !fish.length;
-  while (fish.filter(f => !f.sp.junk).length < (rd().keith ? 7 : 15)) { if (G.rnd) { spawn(pick(things()), first); continue; } let r = Math.random() * tot, s = open[0]; for (const f of open) if ((r -= w[f.id]) < 0) { s = f; break; } spawn(s, first); }
+  while (fish.filter(f => !f.sp.junk).length < (rd().keith ? 7 : 15)) { if (G.rnd && fish.filter(realFish).length >= 2) { spawn(pick(things()), first); continue; } let r = Math.random() * tot, s = open[0]; for (const f of open) if ((r -= w[f.id]) < 0) { s = f; break; } spawn(s, first); }
   if (!fish.some(f => f.sp.junk)) fish.push({ sp: Math.random() < .7 ? JUNK[0] : JUNK[1], x: WP[0] + rnd(-7, 7), z: z0() - rnd(3, 15), h: rnd(0, 6), mood: 'junk', cool: 0, ph: 0 });
 }
 
@@ -1278,9 +1295,9 @@ function land() {
   const first = !sp.junk && !sp.obj && !G.ink.length, pay = Math.max(1, Math.round(sp.v * (.75 + .5 * (kg - sp.kg[0]) / (sp.kg[1] - sp.kg[0])))), isNew = !sp.junk && !sp.obj && !G.ink.includes(sp.id);
   if (isNew) { G.ink.push(sp.id); inkUp(); }
   RN.prog += sp.junk ? 0 : rd().kg ? kg : rd().keith ? +(sp.id === 'keith') : 1;
-  const bonus = first ? 30 : isNew ? 10 : 0; G.coins += pay + bonus; if (!sp.junk && !sp.obj) G.haul += kg; G.best = Math.max(G.best, G.haul); got = sp; did('catch', sp); splash(...[polar(yaw, 2)].flatMap(p => [p[0], p[2]]), 1.6); bob = hooked = null; set('caught');
-  $('cName').textContent = sp.n; $('cInfo').textContent = kg.toFixed(1) + ' kg, +' + plural(pay); $('cNew').hidden = !isNew && !find; $('cNew').textContent = find ? 'New random find! ' + G.finds.length + ' of ' + THINGS.length : first ? 'First catch! +30 bonus and a new tattoo' : 'New tattoo! +10 bonus'; nudge = first ? 1 : 0;
-  talk(sp.id === 'boot' ? 'Not even my size.' : sp.id === 'trolley' ? "There's a quid in that!" : 'Oh yeah!', 3); jingle(sp.junk ? [300, 240] : isNew ? [523, 659, 784, 1047, 1319] : [523, 659, 784]); save();
+  const real = G.rnd && !sp.junk && !sp.obj, bonus = (real ? 50 : 0) + (first ? 30 : isNew ? 10 : 0); G.coins += pay + bonus; if (!sp.junk && !sp.obj) G.haul += kg; G.best = Math.max(G.best, G.haul); got = sp; did('catch', sp); splash(...[polar(yaw, 2)].flatMap(p => [p[0], p[2]]), 1.6); bob = hooked = null; set('caught');
+  $('cName').textContent = sp.n; $('cInfo').textContent = kg.toFixed(1) + ' kg, +' + plural(pay); $('cNew').hidden = !isNew && !find && !real; $('cNew').textContent = real ? 'Actual fish! +' + bonus + ' bonus' + (isNew ? ' and a tattoo' : '') : find ? 'New random find! ' + G.finds.length + ' of ' + THINGS.length : first ? 'First catch! +30 bonus and a new tattoo' : 'New tattoo! +10 bonus'; nudge = first ? 1 : 0;
+  talk(real ? pick(['An actual FISH!', 'I forgot these existed.', 'A fish! In a river!']) : sp.id === 'boot' ? 'Not even my size.' : sp.id === 'trolley' ? "There's a quid in that!" : 'Oh yeah!', 3); jingle(sp.junk ? [300, 240] : isNew || real ? [523, 659, 784, 1047, 1319] : [523, 659, 784]); save();
 }
 function fall(why) { if (st === 'charge') RN.casts--; RN.falls++; scare(hooked); hooked = bob = null; hold = false; tension = 0; G.falls++; did('fall'); const p = polar(yaw, 3.3); sw = { x: p[0], z: Math.min(p[2], WP[2] - 2.35), s: 0, v: 0, air: 100, wave: 2.6, duck: 0 }; sw.x0 = sw.x; set('fall'); talk(why, 1.6); tone(.25, 700, 120, .7, 'triangle'); save(); }
 function shoo() { if (!gull || gull.gone) return; gull.gone = true; gull.v = [3, 3.4, -4]; G.coins += 3; did('shoo'); talk('Oi! Get off! +3'); tone(.12, 900, 1500, .25, 'sawtooth'); save(); }
@@ -1342,9 +1359,10 @@ function step(dt) {
   else if (st === 'float') {
     const g = (G.gear.bands ? 1.05 : 1.65) * (1 + Math.min(G.falls, 8) * .03); sw.v = Math.min(sw.v + g * dt, 1.3); sw.s += sw.v * dt; if (sw.s < 0) { sw.s = 0; sw.v = Math.max(0, sw.v); } if (sw.s > .8) { sw.s = .8; sw.v = 0; }
     if ((sw.wave -= dt) <= 0) { sw.v += .62; sw.wave = rnd(1.8, 3); splash(sw.x - .5, sw.z, 1); hiss(.2, 1200, .3); }
-    sw.x = sw.x0 + Math.sin(tt * .6) * .3; sw.air = sw.s > .3 ? sw.air - 27 * dt : Math.min(100, sw.air + 9 * dt); if (sw.s > .3 && Math.random() < dt * 9) ripple(sw.x + rnd(-.2, .2), sw.z, .3); sw.duck = clamp(tt / 9.5, 0, 1);
+    sw.x = sw.x0 + Math.sin(tt * .6) * .3; sw.air = sw.s > .3 ? sw.air - 27 * dt : Math.min(100, sw.air + 9 * dt); if (sw.s > .3 && Math.random() < dt * 9) ripple(sw.x + rnd(-.2, .2), sw.z, .3); sw.duck = Math.min(1, sw.duck + dt / 9.5 * (sw.s < .14 ? 1.15 : sw.s < .34 ? .8 : .45));
     if (sw.air <= 0) { set('sink'); sayT = 0; tone(.25, 240, 40, 1.6, 'triangle'); } else if (sw.duck >= 1 && sw.s < .34) { set('rescue'); jingle([392, 523, 659]); talk('Cheers, duck.', 3); }
   } else if (st === 'rescue') { if (tow(dt)) { const q = [sw.x, sw.z], h = sw.h; sw = null; idle(); setOff(); walk.x = q[0]; walk.z = q[1]; walk.y = groundY(...q); walk.h = h + Math.PI; walk.near = -1; walk.home = true; walkTo(G.spot); if (Math.random() < .4) { G.coins += 6; talk("There's a minnow in my shorts! +6", 3.5); jingle([523, 784]); save(); } else talk("I'm fine. Totally fine.", 3); } }
+  else if (st === 'eaten') eatenStep(dt);
   else if (st === 'sink') { sw.s = Math.min(1.7, sw.s + dt * .55); if (Math.random() < dt * 7 && tt < 2.6) ripple(sw.x + rnd(-.2, .2), sw.z, .4); if (tt > 3.4) ending('Wurz drowned', 'He floated as long as he could. His loose change is on the riverbed, but he keeps his gear and his tattoos. Tap faster next time.', 'Try round ' + (G.rd + 1) + ' again', () => { G.coins = 0; startRound(G.rd); talk('Right. Never speak of that.'); }); }
 
   // the seagull
@@ -1362,7 +1380,7 @@ const lookAt = (e, t) => { const z = V.norm(V.sub(e, t)), x = V.norm(V.cross([0,
 function shot() { // where the camera wants to be: [eye, target, field of view]
   const tall = canvas.clientHeight > canvas.clientWidth, a = yaw * .75, rot = p => xf(mm(T(WP[0], 0, WP[2]), RY(a)), p);
   if (modal === 'title') return tall ? [[1.0, 1.9, -6.6], [.05, .75, -2.55], .8] : [[1.1, 2.0, -5.6], [-.95, 1.62, -2.55], .72];
-  if (sw) return st === 'sink' ? [[sw.x + .8, 1.7 + tt * .25, sw.z - 3.4], [sw.x, .3 + tt * .2, sw.z], .9] : st === 'fall' ? [[sw.x + 2.6, 2.2, sw.z - 3.4], [sw.x * .5, .9, (sw.z + WP[2]) / 2], .95] : [[sw.x + .5, 1.15, sw.z - 2.9], [sw.x + .25, .25, sw.z], .95];
+  if (sw) return st === 'eaten' ? [[sw.x + 4.4, 2, sw.z - 2.6], [sw.x, .35, sw.z - .3], .95] : st === 'sink' ? [[sw.x + .8, 1.7 + tt * .25, sw.z - 3.4], [sw.x, .3 + tt * .2, sw.z], .9] : st === 'fall' ? [[sw.x + 2.6, 2.2, sw.z - 3.4], [sw.x * .5, .9, (sw.z + WP[2]) / 2], .95] : [[sw.x + .5, 1.15, sw.z - 2.9], [sw.x + .25, .25, sw.z], .95];
   if (st === 'caught') { if (got.obj) { const t = got.h * got.len, d = 3.2 + Math.max(t * 1.75, got.len * (tall ? 1.4 : 1)); return [[WP[0] + .55, WP[1] + 1.7 + t * .2, WP[2] - d], [WP[0] + (tall ? 0 : -.35), WP[1] + (tall ? 1.3 : 1.2) + t * .45, WP[2]], .85]; } const big = got.len > 2; return [[WP[0] + .55, WP[1] + 1.53, WP[2] - (big ? 4.85 : 2.8)], [WP[0] + (tall || big ? 0 : -.35), WP[1] + 1.43, WP[2]], .85]; }
   if (st === 'drink') { const a = yaw - .62; return [[WP[0] - Math.sin(a) * 2.5, WP[1] + 1.62, WP[2] - Math.cos(a) * 2.5], [WP[0], WP[1] + 1.38, WP[2]], tall ? .8 : .72]; }
   if (st === 'walk') return tall ? [[walk.x + .3, 4.6, walk.z + 7], [walk.x, .9, walk.z - 2], .95] : [[walk.x + .3, 3.9, walk.z + 6.2], [walk.x, 1.1, walk.z - 2], .95];
@@ -1385,6 +1403,7 @@ function draw(dt) {
   if (st === 'charge') { const p = polar(yaw, 3.6 + power * .222); b.add(markMesh, mm(T(p[0], .05, p[2]), S(1 + Math.sin(time * 8) * .06))); }
   if (miss && (st === 'idle' || st === 'charge')) b.add(missMesh, mm(T(miss.x, Math.sin(time * 2) * .03, miss.z), RZ(Math.sin(time * 1.7) * .09)));
   if (gull) { const d = gull.gone ? gull.v : V.sub([spot().bucket[0], 1, spot().bucket[1]], gull.p), M = mm(T(...gull.p), RY(Math.atan2(-d[0], -d[2])), S(1.3)), w = Math.sin(time * 13) * .55; b.add(gullMesh, M); b.add(wingMesh, mm(M, RZ(w))); b.add(wingMesh, mm(M, RY(Math.PI), RZ(w))); }
+  if (st === 'eaten' && tt > 2.3) F.ghost.add(ghostMesh, mm(T(sw.x + Math.sin(time * 1.6) * .15, -.5 + (tt - 2.3) * .95, sw.z), RY(time * .6)), [1, 1, 1, .55]);
   if (st === 'sink' && tt > 1.2) F.ghost.add(ghostMesh, mm(T(sw.x + Math.sin(time * 1.6) * .15, -.5 + (tt - 1.2) * .75, sw.z), RY(time * .6)), [1, 1, 1, .55]);
   F.lights = [{ p: [-5.5, fy + .7, 8], r: 7, c: [2.4, 1.1, .35] }, ...discoLights()]; F.rings = rings;
   F.parts = []; for (const p of parts) F.parts.push(...p.p, p.s, ...p.c, p.a * (1 - p.t / p.life)); render(F);
